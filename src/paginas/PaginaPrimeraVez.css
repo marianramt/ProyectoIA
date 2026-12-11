@@ -1,0 +1,108 @@
+/* Pantalla «00 · Primera vez» */
+.primera-vez {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-7);
+  padding: var(--gap-2) var(--gap-8) 48px;
+  letter-spacing: var(--tracking);
+}
+
+.primera-vez-encabezado {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-3);
+}
+.primera-vez-titulo {
+  margin: 0;
+  font-size: var(--text-6xl);
+  font-weight: var(--font-weight-light);
+  line-height: var(--leading-titulo);
+  letter-spacing: var(--tracking-titulo);
+}
+.primera-vez-titulo span {
+  color: var(--muted-foreground);
+}
+
+/* Cómo funciona: 1 Planea · 2 Compra · 3 Cocina */
+.pasos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.paso {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-2);
+  padding: var(--gap-1-5) var(--gap-4) var(--gap-1-5) var(--gap-1-5);
+  border-radius: var(--radius-full);
+  background: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--leading);
+  color: var(--foreground);
+}
+.paso-numero {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-full);
+  background: var(--card);
+}
+.paso.is-actual {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.paso.is-actual .paso-numero {
+  background: var(--destacado);
+  color: var(--destacado-foreground);
+}
+
+.primera-vez-acciones {
+  display: flex;
+}
+
+/* Encabezado de sección / Grande */
+.primera-vez-seccion {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-7);
+}
+.encabezado-seccion {
+  margin: 0;
+  font-size: var(--text-4xl);
+  font-weight: var(--font-weight-light);
+  line-height: var(--leading-titulo);
+  letter-spacing: var(--tracking-titulo);
+}
+
+.primera-vez-menus {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--gap-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.primera-vez-menus > li {
+  display: flex;
+  flex-direction: column;
+}
+.primera-vez-menus > li > * {
+  flex: 1;
+}
+
+@container (max-width: 1023px) {
+  .primera-vez-menus { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container (max-width: 767px) {
+  .primera-vez { padding: var(--gap-2) var(--gap-4) 40px; }
+  .primera-vez-titulo { font-size: 32px; }
+}
+@container (max-width: 479px) {
+  .primera-vez-menus { grid-template-columns: minmax(0, 1fr); }
+}

@@ -1,0 +1,239 @@
+/* Pantalla «24 · Preferencias» + sección Datos de la cuenta */
+.perfil {
+  padding: var(--gap-2) var(--gap-8) 48px;
+  font-family: var(--font-sans);
+  letter-spacing: var(--tracking);
+  color: var(--foreground);
+}
+
+.perfil-encabezado {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: var(--gap-7);
+}
+.perfil-eyebrow {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+.perfil-titulo {
+  margin: 0;
+  font-size: var(--text-6xl);
+  font-weight: 300;
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+}
+.perfil-titulo span {
+  color: var(--muted-foreground);
+}
+
+.perfil-formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+  max-width: 640px;
+}
+
+.perfil-seccion {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+section.perfil-seccion {
+  gap: var(--gap-5);
+}
+.perfil-pregunta {
+  margin: 0;
+  padding: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.4;
+}
+.perfil-subtexto {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading);
+  color: var(--muted-foreground);
+}
+.perfil-opciones {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-2);
+}
+
+/* ---------- Campo ---------- */
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-2);
+}
+.campo-etiqueta {
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--leading);
+}
+.campo-caja {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 var(--gap-5);
+  border: 1px solid var(--input);
+  border-radius: var(--radius-full);
+  background: var(--background);
+  transition:
+    border-color var(--duration-state) var(--ease-out),
+    box-shadow var(--duration-state) var(--ease-out);
+}
+.campo-caja:hover {
+  border-color: var(--muted-foreground);
+}
+/* Foco: borde primary 2 + halo (2px = 1px borde + 1px sombra interior para no mover el layout) */
+.campo-caja:focus-within {
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary), 0 0 0 3px var(--halo-foco);
+}
+.campo-prefijo {
+  font-size: var(--text-base);
+  color: var(--muted-foreground);
+}
+.campo-caja input {
+  flex: 1;
+  min-width: 0;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font: inherit;
+  font-size: var(--text-base);
+  letter-spacing: var(--tracking);
+  color: var(--foreground);
+}
+.campo-caja input::placeholder {
+  color: var(--muted-foreground);
+}
+.campo-ayuda {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading);
+  color: var(--muted-foreground);
+}
+/* Error: borde destructive + mensaje (nunca solo color: el texto explica qué corregir) */
+.campo.is-error .campo-caja {
+  border-color: var(--destructive);
+  box-shadow: inset 0 0 0 1px var(--destructive);
+}
+.campo.is-error .campo-ayuda {
+  color: var(--text-destructive);
+}
+
+/* ---------- Opción de selección (Casilla / Radio) ---------- */
+.opcion {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gap-3);
+  min-height: 44px;
+  padding: 12px 0;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-base);
+  line-height: var(--leading);
+  cursor: pointer;
+}
+.opcion-input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  pointer-events: none;
+}
+.opcion:has(.opcion-input:focus-visible) {
+  box-shadow: 0 0 0 2px var(--ring);
+}
+.casilla,
+.radio {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--input);
+  background: var(--background);
+  transition:
+    background-color var(--duration-state) var(--ease-out),
+    border-color var(--duration-state) var(--ease-out);
+}
+.casilla {
+  border-radius: var(--radius-sm);
+}
+.radio {
+  border-radius: var(--radius-full);
+}
+.opcion:hover .casilla,
+.opcion:hover .radio {
+  border-color: var(--muted-foreground);
+}
+.opcion-input:checked + .casilla {
+  border-color: var(--primary);
+  background: var(--primary);
+}
+.opcion-input:checked + .radio {
+  border-color: var(--primary);
+  background: radial-gradient(circle, var(--primary) 0 4px, var(--background) 4.5px);
+}
+
+/* ---------- Botón ---------- */
+.perfil-acciones {
+  display: flex;
+  gap: 12px;
+}
+
+/* ---------- Toast ---------- */
+.toast-region {
+  position: fixed;
+  left: 50%;
+  bottom: var(--gap-6);
+  transform: translateX(-50%);
+  z-index: 60;
+}
+.toast {
+  padding: var(--gap-3) var(--gap-5);
+  border-radius: var(--radius-full);
+  background: var(--foreground);
+  color: var(--background);
+  font-size: var(--text-base);
+  white-space: nowrap;
+  animation: toast-entrar var(--duration-panel) var(--ease-out);
+}
+@keyframes toast-entrar {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- Móvil: botones a todo el ancho, principal arriba ---------- */
+@container (max-width: 767px) {
+  .perfil {
+    padding: var(--gap-2) var(--gap-4) 40px;
+  }
+  .perfil-titulo {
+    font-size: 32px;
+  }
+  .perfil-acciones {
+    flex-direction: column;
+  }
+  .perfil-acciones .boton {
+    width: 100%;
+  }
+}

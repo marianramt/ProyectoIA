@@ -1,0 +1,41 @@
+.pie {
+  padding: var(--gap-6) var(--gap-8);
+  border-top: 1px solid var(--gris-200);
+  background: var(--background);
+  font-size: var(--text-xs);
+  line-height: var(--leading);
+  letter-spacing: var(--tracking);
+}
+.pie-contenido {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-3) var(--gap-6);
+}
+.pie-leyenda {
+  margin: 0;
+  color: var(--muted-foreground);
+}
+.pie-enlaces {
+  display: flex;
+  gap: var(--gap-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pie-enlaces a {
+  color: var(--foreground);
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+}
+.pie-enlaces a:hover {
+  text-decoration: underline;
+}
+.pie-enlaces a:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+@media (max-width: 767px) {
+  .pie { padding: var(--gap-6) var(--gap-4); }
+}

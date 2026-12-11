@@ -1,0 +1,78 @@
+/* Botón de acción (compartido): Principal · Fantasma · Contorno */
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap-2);
+  min-height: 48px;
+  padding: var(--gap-3) var(--gap-5);
+  border: 0;
+  border-radius: var(--radius-full);
+  font: inherit;
+  font-size: var(--text-lg);
+  line-height: 1.4;
+  letter-spacing: var(--tracking);
+  cursor: pointer;
+  transition:
+    opacity var(--duration-state) var(--ease-out),
+    background-color var(--duration-state) var(--ease-out);
+}
+.boton:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--ring);
+}
+.boton--principal {
+  min-width: 190px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.boton--principal:hover {
+  opacity: 0.88;
+}
+.boton--principal:active {
+  opacity: 0.76;
+}
+.boton--principal[aria-disabled='true'] {
+  cursor: progress;
+  opacity: 1;
+}
+.boton--fantasma {
+  background: transparent;
+  color: var(--primary);
+}
+.boton--fantasma:hover {
+  background: var(--muted);
+}
+.boton--fantasma:active {
+  background: var(--muted-pressed);
+}
+.boton--fantasma:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.boton-spinner {
+  animation: girar 0.8s linear infinite;
+}
+@keyframes girar {
+  to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .boton-spinner { animation-duration: 2.4s; }
+}
+
+/* Contorno (Figma «Botón de acción / Contorno»): Default · Hover muted · Presionado muted-pressed · Foco ring */
+.boton--contorno {
+  padding: 0 var(--gap-5);
+  border: 1px solid var(--foreground);
+  background: transparent;
+  color: var(--foreground);
+  font-size: var(--text-base);
+  line-height: var(--leading);
+  text-decoration: none;
+}
+.boton--contorno:hover {
+  background: var(--muted);
+}
+.boton--contorno:active {
+  background: var(--muted-pressed);
+}

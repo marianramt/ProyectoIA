@@ -1,0 +1,78 @@
+/* Tokens del archivo Figma «Proyecto» (colección mode / tw/gap / tw/font). */
+:root {
+  /* Color semántico */
+  --background: #ffffff;
+  --foreground: #141412;
+  --muted: #f4f4f4;
+  --muted-foreground: #6e6e6e;
+  --muted-pressed: #ebebeb;
+  --primary: #093619;
+  --primary-foreground: #ffffff;
+  --ring: #3f7a2a;
+  --gris-200: #e2e2e0;
+  --verde-100: #e5efe4;
+  --secondary: #e5efe4;
+  --input: #c9c9c6;
+  --destructive: #dc2626;
+  --text-destructive: #73291b;
+  --destructive-subtle: #f6efec;
+  --halo-foco: rgba(89, 191, 102, 0.35);
+  --card: #ffffff;
+  --muted-hover: #ffffff;
+  --destacado: #b6e439;
+  --destacado-foreground: #011702;
+  --surface-placeholder: #e2e2e0;
+
+  /* Efectos */
+  --sombra-flotante: 0 2px 6px rgba(1, 23, 2, 0.04), 0 12px 32px rgba(1, 23, 2, 0.08);
+
+  /* Espaciado */
+  --gap-1: 4px;
+  --gap-1-5: 6px;
+  --gap-2: 8px;
+  --gap-3: 12px;
+  --gap-3-5: 14px;
+  --gap-4: 16px;
+  --gap-4-5: 18px;
+  --gap-5: 20px;
+  --gap-6: 24px;
+  --gap-7: 28px;
+  --gap-8: 32px;
+
+  /* Radios */
+  --radius-full: 9999px;
+  --radius-sm: 8px;
+  --radius-media: 22px;
+  --radius-4xl: 28px;
+
+  /* Tipografía */
+  --font-sans: 'Host Grotesk', system-ui, sans-serif;
+  --font-weight-light: 300;
+  --font-weight-normal: 400;
+  --font-weight-semibold: 500;
+  --text-xs: 12px;
+  --text-sm: 12px;
+  --text-base: 14px;
+  --text-lg: 16px;
+  --text-xl: 20px;
+  --text-4xl: 28px;
+  --text-6xl: 44px;
+  --leading: 1.45;
+  --leading-titulo: 1.08;
+  --leading-xl: 1.2;
+  --tracking: -0.01em;
+  --tracking-xl: -0.03em;
+  --tracking-titulo: -0.04em;
+
+  /* Movimiento (convención del archivo: Smart animate 150 ms ease-out) */
+  --duration-state: 150ms;
+  --duration-panel: 250ms;
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-state: 0ms;
+    --duration-panel: 0ms;
+  }
+}

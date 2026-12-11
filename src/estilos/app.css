@@ -1,0 +1,41 @@
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--background);
+  font-family: var(--font-sans);
+  color: var(--foreground);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Estructura del sitio: navegación · página · pie */
+.sitio {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: var(--card);
+}
+.pagina {
+  flex: 1;
+  container-type: inline-size;
+}
+
+/* Rutas aún sin pantalla */
+.pagina-pendiente {
+  padding: var(--gap-2) var(--gap-8) 48px;
+}
+.pagina-pendiente-ruta {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--muted-foreground);
+}
+.pagina-pendiente h1 {
+  margin: var(--gap-1) 0 0;
+  font-size: var(--text-6xl);
+  font-weight: var(--font-weight-light);
+  line-height: var(--leading-titulo);
+  letter-spacing: var(--tracking-titulo);
+}
+@container (max-width: 767px) {
+  .pagina-pendiente { padding: var(--gap-2) var(--gap-4) 40px; }
+  .pagina-pendiente h1 { font-size: 32px; }
+}

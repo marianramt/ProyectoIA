@@ -1,0 +1,288 @@
+.navp-contenedor {
+  width: 100%;
+  font-family: var(--font-sans);
+  line-height: var(--leading);
+  letter-spacing: var(--tracking);
+  color: var(--foreground);
+}
+
+.navp {
+  background: var(--background);
+}
+
+/* ---------- Web (≥ 768) ---------- */
+.navp--web {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 88px;
+  padding: 0 var(--gap-8);
+}
+
+.navp-izquierda,
+.navp-utilidades {
+  flex: 1 0 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+.navp-utilidades {
+  justify-content: flex-end;
+}
+
+.navp-lista {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Nav / Ítem (Web): Default · Hover · Foco · Activo */
+.navp-item {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: var(--gap-2) var(--gap-4);
+  border-radius: var(--radius-full);
+  font-size: var(--text-base);
+  font-weight: var(--font-weight-normal);
+  color: var(--muted-foreground);
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color var(--duration-state) var(--ease-out),
+    color var(--duration-state) var(--ease-out),
+    box-shadow var(--duration-state) var(--ease-out);
+}
+.navp-item:hover {
+  background: var(--muted);
+  color: var(--foreground);
+}
+.navp-item.is-activo {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* Foco: anillo `ring` de 2 px por dentro, solo con teclado */
+.navp-item:focus-visible,
+.navp-item-movil:focus-visible,
+.navp-boton-icono:focus-visible,
+.navp-marca-enlace:focus-visible,
+.navp-avatar-enlace:focus-visible,
+.navp-perfil:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--ring);
+}
+.navp-item:not(.is-activo):focus-visible {
+  color: var(--foreground);
+}
+
+/* ---------- Átomos compartidos ---------- */
+.navp-marca {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: var(--radius-full);
+  background: var(--primary);
+  overflow: hidden;
+}
+.navp-marca img {
+  display: block;
+}
+
+.navp-marca-enlace,
+.navp-avatar-enlace {
+  display: inline-flex;
+  border-radius: var(--radius-full);
+  text-decoration: none;
+}
+
+.navp-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: var(--radius-full);
+  background: var(--verde-100);
+  color: var(--foreground);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+.navp-icono {
+  display: inline-block;
+  flex-shrink: 0;
+  background-color: currentColor;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+}
+
+/* Botón icono: Default · Hover · Presionado · Foco */
+.navp-boton-icono {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--foreground);
+  cursor: pointer;
+  transition: background-color var(--duration-state) var(--ease-out);
+}
+.navp-boton-icono:hover {
+  background: var(--muted);
+}
+.navp-boton-icono:active {
+  background: var(--muted-pressed);
+}
+
+/* ---------- Móvil (< 768) ---------- */
+.navp--movil {
+  border-bottom: 1px solid var(--gris-200);
+}
+.navp-barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--gap-2) var(--gap-2) var(--gap-2) var(--gap-4);
+}
+
+/* Menú = Abierto */
+.navp-capa {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+}
+.navp-capa[hidden] {
+  display: none;
+}
+.navp-overlay {
+  position: absolute;
+  inset: 0;
+  background: var(--foreground);
+  opacity: 0.4;
+  animation: navp-fade var(--duration-panel) var(--ease-out);
+}
+.navp-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-1);
+  width: 300px;
+  max-width: calc(100% - 48px);
+  height: 100%;
+  padding: 4px 8px 24px;
+  border-radius: var(--radius-4xl);
+  background: var(--background);
+  overflow-y: auto;
+  animation: navp-entrar var(--duration-panel) var(--ease-out);
+}
+
+@keyframes navp-entrar {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+@keyframes navp-fade {
+  from { opacity: 0; }
+  to { opacity: 0.4; }
+}
+
+.navp-panel-encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 56px;
+  padding-left: 8px;
+}
+
+.navp-lista-movil {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Nav / Ítem (Móvil): Default · Foco · Activo (sin Hover: táctil) */
+.navp-item-movil {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-3);
+  min-height: 48px;
+  padding: 12px 16px;
+  border-radius: var(--radius-full);
+  font-size: var(--text-base);
+  font-weight: var(--font-weight-normal);
+  color: var(--foreground);
+  text-decoration: none;
+  transition: background-color var(--duration-state) var(--ease-out);
+}
+.navp-item-movil:active {
+  background: var(--muted-pressed);
+}
+.navp-item-movil.is-activo {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-weight: var(--font-weight-semibold);
+}
+
+.navp-espacio {
+  flex: 1 0 0;
+  min-height: 0;
+}
+
+.navp-perfil {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-3);
+  padding: var(--gap-4) var(--gap-4) var(--gap-3);
+  border-top: 1px solid var(--gris-200);
+  color: var(--foreground);
+  text-decoration: none;
+}
+.navp-perfil-texto {
+  display: flex;
+  flex: 1 0 0;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+  white-space: nowrap;
+}
+.navp-perfil-nombre {
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-semibold);
+}
+.navp-perfil-detalle {
+  font-size: var(--text-xs);
+  color: var(--muted-foreground);
+}
+
+/* Ruta = perfil: el avatar lleva un anillo primary (no solo color) y la fila móvil fondo secondary */
+.navp-avatar-enlace.is-activo {
+  box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--primary);
+}
+.navp-perfil {
+  transition: background-color var(--duration-state) var(--ease-out);
+}
+.navp-perfil:active {
+  background: var(--muted-pressed);
+}
+.navp-perfil.is-activo {
+  background: var(--secondary);
+}
+.navp-perfil.is-activo .navp-avatar {
+  background: var(--background);
+}
