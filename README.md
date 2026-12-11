@@ -2,6 +2,8 @@
 
 Sitio web (SPA estática) del archivo de Figma **Proyecto**. Parte de los componentes generados en Figma Make (`NavegacionPrincipal`, `PaginaPerfil`) y de las entidades del JTBD-01 (ENT.01).
 
+El mismo código está importado en Figma Make: https://www.figma.com/make/FukfjvtD6gT3s8IBQ2zNNB
+
 ## Stack
 
 - React 19 + TypeScript + Vite
@@ -13,8 +15,9 @@ Sitio web (SPA estática) del archivo de Figma **Proyecto**. Parte de los compon
 
 ```
 src/
-  componentes/   NavegacionPrincipal · TarjetaContenido · PieDePagina
-  paginas/       PaginaPrimeraVez (00 · Primera vez) · PaginaPerfil (24 · Preferencias)
+  componentes/   NavegacionPrincipal · TarjetaContenido · ListaMenus · Breadcrumb · BotonIcono
+                 SelectorCantidad · LineaDato · PieDePagina
+  paginas/       PaginaPrimeraVez (00) · PaginaVistaPreviaMenu (01b) · PaginaPerfil (24 · Mi perfil)
   entidades/     tipos.ts (ENT.01) · datos.ts (datos de ejemplo)
   estilos/       tokens.css · app.css · boton.css
   assets/        iconos SVG exportados de Figma
@@ -25,7 +28,8 @@ src/
 | Ruta | Pantalla |
 | --- | --- |
 | `#/plan-semanal` (inicial) | 00 · Primera vez |
-| `#/perfil` | 24 · Preferencias |
+| `#/plan-semanal/menu/:id` | 01b · Vista previa de menú |
+| `#/perfil` | 24 · Mi perfil |
 | resto | En construcción |
 
 ## Scripts

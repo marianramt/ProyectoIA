@@ -80,29 +80,7 @@
   letter-spacing: var(--tracking-titulo);
 }
 
-.primera-vez-menus {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--gap-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.primera-vez-menus > li {
-  display: flex;
-  flex-direction: column;
-}
-.primera-vez-menus > li > * {
-  flex: 1;
-}
-
-@container (max-width: 1023px) {
-  .primera-vez-menus { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
 @container (max-width: 767px) {
   .primera-vez { padding: var(--gap-2) var(--gap-4) 40px; }
   .primera-vez-titulo { font-size: 32px; }
-}
-@container (max-width: 479px) {
-  .primera-vez-menus { grid-template-columns: minmax(0, 1fr); }
 }

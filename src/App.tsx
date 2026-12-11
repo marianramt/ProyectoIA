@@ -3,6 +3,7 @@ import { NavegacionPrincipal, type NavDestino } from './componentes/NavegacionPr
 import { PieDePagina } from './componentes/PieDePagina'
 import { PaginaPerfil, type Perfil } from './paginas/PaginaPerfil'
 import { PaginaPrimeraVez } from './paginas/PaginaPrimeraVez'
+import { PaginaVistaPreviaMenu } from './paginas/PaginaVistaPreviaMenu'
 import { MENUS_PREARMADOS } from './entidades'
 import inicio from './assets/inicio.svg'
 import planSemanal from './assets/plan-semanal.svg'
@@ -53,6 +54,7 @@ const TITULOS_PENDIENTES: Record<string, string> = {
   'acerca-de': 'Acerca de',
   contacto: 'Contacto',
   'plan-semanal/nuevo': 'Nuevo plan',
+  'plan-semanal/planear': 'Planear semana',
 }
 
 export default function App() {
@@ -112,7 +114,19 @@ export default function App() {
         />
       )
     const menu = MENUS_PREARMADOS.find(m => ruta === `plan-semanal/menu/${m.id}`)
-    const titulo = menu?.nombre ?? TITULOS_PENDIENTES[ruta] ?? DESTINOS.find(d => d.id === seccion)?.texto ?? ''
+    if (menu)
+      return (
+        <PaginaVistaPreviaMenu
+          key={menu.id}
+          menu={menu}
+          menus={MENUS_PREARMADOS}
+          hrefMenu={m => `#/plan-semanal/menu/${m.id}`}
+          hrefPlanSemanal="#/plan-semanal"
+          hrefEmpezarDeCero="#/plan-semanal/nuevo"
+          hrefUsarMenu="#/plan-semanal/planear"
+        />
+      )
+    const titulo = TITULOS_PENDIENTES[ruta] ?? DESTINOS.find(d => d.id === seccion)?.texto ?? ''
     return (
       <div className="pagina-pendiente">
         <p className="pagina-pendiente-ruta">Pantalla en construcción</p>

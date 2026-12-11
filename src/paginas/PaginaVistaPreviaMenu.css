@@ -1,0 +1,113 @@
+/* Pantalla «01b · Vista previa de menú» */
+.vista-previa {
+  display: flex;
+  align-items: stretch;
+  gap: var(--gap-7);
+  padding: var(--gap-2) var(--gap-8) 48px;
+  letter-spacing: var(--tracking);
+}
+.vista-previa-columna {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--gap-7);
+  min-width: 0;
+}
+.vista-previa-encabezado {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--gap-3);
+}
+.vista-previa-titulo {
+  margin: 0;
+  font-size: var(--text-6xl);
+  font-weight: var(--font-weight-light);
+  line-height: var(--leading-titulo);
+  letter-spacing: var(--tracking-titulo);
+}
+.vista-previa-titulo span {
+  color: var(--muted-foreground);
+}
+.vista-previa-acciones {
+  display: flex;
+}
+.vista-previa-seccion {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-7);
+}
+
+/* Text-sm/Etiqueta: mayúsculas con tracking */
+.etiqueta {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--leading-lg);
+  letter-spacing: var(--tracking-etiqueta);
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+.etiqueta--panel {
+  color: var(--gris-300);
+}
+
+/* Panel oscuro «Menú que elegiste» */
+.panel-menu {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--gap-5);
+  width: 340px;
+  padding: var(--gap-7);
+  border-radius: var(--radius-4xl);
+  background: var(--panel);
+  color: var(--panel-foreground);
+}
+.panel-menu-columna {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-5);
+}
+.panel-menu-titulo {
+  margin: 0;
+  font-size: var(--text-4xl);
+  font-weight: var(--font-weight-light);
+  line-height: var(--leading-titulo);
+  letter-spacing: var(--tracking-titulo);
+}
+.panel-menu-datos,
+.panel-menu-nota {
+  margin: 0;
+  font-size: var(--text-base);
+  line-height: var(--leading);
+}
+.panel-menu-datos {
+  opacity: 0.72;
+}
+.panel-menu-lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-4);
+}
+.panel-menu-platillos {
+  padding-top: var(--gap-2);
+}
+.panel-menu-platillos ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.panel-menu .boton--destacado {
+  width: 100%;
+}
+
+@container (max-width: 1023px) {
+  .vista-previa { flex-direction: column; }
+  .panel-menu { width: 100%; }
+}
+@container (max-width: 767px) {
+  .vista-previa { padding: var(--gap-2) var(--gap-4) 40px; }
+  .vista-previa-titulo { font-size: 32px; }
+}

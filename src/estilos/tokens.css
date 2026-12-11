@@ -22,11 +22,17 @@
   --destacado: #b6e439;
   --destacado-foreground: #011702;
   --surface-placeholder: #e2e2e0;
+  --border: #c9c9c6;
+  --gris-300: #c9c9c6;
+  --verde-800: #093619;
+  --panel: #011702;
+  --panel-foreground: #ffffff;
 
   /* Efectos */
   --sombra-flotante: 0 2px 6px rgba(1, 23, 2, 0.04), 0 12px 32px rgba(1, 23, 2, 0.08);
 
   /* Espaciado */
+  --gap-0-5: 2px;
   --gap-1: 4px;
   --gap-1-5: 6px;
   --gap-2: 8px;
@@ -60,9 +66,11 @@
   --leading: 1.45;
   --leading-titulo: 1.08;
   --leading-xl: 1.2;
+  --leading-lg: 1.4;
   --tracking: -0.01em;
   --tracking-xl: -0.03em;
   --tracking-titulo: -0.04em;
+  --tracking-etiqueta: 0.08em;
 
   /* Movimiento (convención del archivo: Smart animate 150 ms ease-out) */
   --duration-state: 150ms;

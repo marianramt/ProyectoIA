@@ -1,0 +1,50 @@
+.selector-cantidad {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-2);
+  padding: var(--gap-1-5) var(--gap-1-5) var(--gap-1-5) var(--gap-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: var(--card);
+  transition: box-shadow var(--duration-state) var(--ease-out);
+}
+/* Interacción=Foco: trazo ring 2 px cuando el valor tiene el foco de teclado */
+.selector-cantidad:has(.selector-cantidad-valor:focus-visible) {
+  border-color: var(--ring);
+  box-shadow: inset 0 0 0 1px var(--ring);
+}
+.selector-cantidad-etiqueta {
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--leading);
+  letter-spacing: var(--tracking);
+  color: var(--muted-foreground);
+  white-space: nowrap;
+}
+.selector-cantidad-espacio {
+  flex: 1;
+  min-width: var(--gap-2);
+}
+.selector-cantidad-valor {
+  width: 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: var(--text-lg);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--leading-lg);
+  letter-spacing: var(--tracking);
+  text-align: center;
+  color: var(--foreground);
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+.selector-cantidad-valor::-webkit-inner-spin-button,
+.selector-cantidad-valor::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.selector-cantidad-valor:focus {
+  outline: none;
+}

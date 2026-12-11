@@ -1,0 +1,18 @@
+.linea-dato {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-4);
+  padding: var(--gap-3-5) 0;
+  border-bottom: 1px solid var(--verde-800);
+  font-size: var(--text-lg);
+  line-height: var(--leading-lg);
+  letter-spacing: var(--tracking);
+  color: var(--panel-foreground);
+}
+.linea-dato-secundario {
+  font-size: var(--text-base);
+  line-height: var(--leading);
+  color: var(--gris-300);
+  white-space: nowrap;
+}

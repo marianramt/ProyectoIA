@@ -11,16 +11,23 @@ type Props = {
   href: string
   metadatos: Metadato[]
   imagenUrl?: string
+  /** Menú que se está viendo (prop «Seleccionada»): borde primary 2 px y aria-current. */
+  seleccionada?: boolean
 }
 
 /**
  * Tarjeta de contenido / Compacta. Solo para menús prearmados y colecciones
  * (las recetas usan Receta / Tarjeta).
+ * Prop Seleccionada (borde primary 2 px).
  * Estados: Default · Hover (muted-hover + Sombra/Flotante) · Presionado (muted-pressed) · Foco (ring 2 px).
  */
-export function TarjetaContenido({ titulo, href, metadatos, imagenUrl }: Props) {
+export function TarjetaContenido({ titulo, href, metadatos, imagenUrl, seleccionada = false }: Props) {
   return (
-    <a href={href} className="tarjeta-contenido">
+    <a
+      href={href}
+      className={`tarjeta-contenido${seleccionada ? ' is-seleccionada' : ''}`}
+      aria-current={seleccionada ? 'true' : undefined}
+    >
       <span className="tarjeta-contenido-foto" aria-hidden="true">
         {imagenUrl && <img src={imagenUrl} alt="" />}
       </span>

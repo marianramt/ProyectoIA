@@ -76,3 +76,35 @@
 .boton--contorno:active {
   background: var(--muted-pressed);
 }
+
+/* Destacado (Figma «Botón de acción / Destacado»): texto + círculo con flecha.
+   Hover opacidad 0,88 · Presionado 0,76 · Foco ring 2 px */
+.boton--destacado {
+  justify-content: space-between;
+  gap: var(--gap-3);
+  padding: 0 var(--gap-1) 0 var(--gap-5);
+  background: var(--destacado);
+  color: var(--destacado-foreground);
+  font-size: var(--text-base);
+  line-height: var(--leading);
+  text-decoration: none;
+}
+.boton--destacado:hover {
+  opacity: 0.88;
+}
+.boton--destacado:active {
+  opacity: 0.76;
+}
+.boton--destacado:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--ring);
+}
+.boton-circulo {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+  background: var(--destacado-foreground);
+}

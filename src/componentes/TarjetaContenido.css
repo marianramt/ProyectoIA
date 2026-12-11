@@ -1,4 +1,5 @@
 .tarjeta-contenido {
+  position: relative;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -22,6 +23,16 @@
 .tarjeta-contenido:focus-visible {
   outline: none;
   box-shadow: inset 0 0 0 2px var(--ring);
+}
+
+/* Seleccionada: borde primary 2 px por encima del estado */
+.tarjeta-contenido.is-seleccionada::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--primary);
+  border-radius: var(--radius-4xl);
+  pointer-events: none;
 }
 
 .tarjeta-contenido-foto {

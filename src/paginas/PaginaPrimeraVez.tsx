@@ -1,8 +1,6 @@
 import { useId } from 'react'
-import { TarjetaContenido } from '../componentes/TarjetaContenido'
+import { ListaMenus } from '../componentes/ListaMenus'
 import type { MenuPrearmado } from '../entidades'
-import iconoTiempo from '../assets/tiempo.svg'
-import iconoPlatillos from '../assets/platillos.svg'
 import './PaginaPrimeraVez.css'
 
 const PASOS = ['Planea', 'Compra', 'Cocina'] as const
@@ -45,20 +43,7 @@ export function PaginaPrimeraVez({ nombre, menus, pasoActual = 0, hrefEmpezarDeC
         <h2 id={idMenus} className="encabezado-seccion">
           Elige un menú
         </h2>
-        <ul className="primera-vez-menus">
-          {menus.map(menu => (
-            <li key={menu.id}>
-              <TarjetaContenido
-                titulo={menu.nombre}
-                href={hrefMenu(menu)}
-                metadatos={[
-                  { icono: iconoTiempo, texto: `${menu.tiempo_promedio_min} min` },
-                  { icono: iconoPlatillos, texto: `${menu.num_platillos} platillos` },
-                ]}
-              />
-            </li>
-          ))}
-        </ul>
+        <ListaMenus menus={menus} hrefMenu={hrefMenu} />
       </section>
     </div>
   )
