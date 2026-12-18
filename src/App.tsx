@@ -172,13 +172,13 @@ export default function App() {
   }
 
   /** De dónde venía al elegir un platillo, para regresar ahí. */
-  const regreso = ['plan-semanal/revisar', 'inicio'].includes(rutaAnterior) ? rutaAnterior : 'plan-semanal'
+  const regreso = rutaAnterior === 'plan-semanal/revisar' || rutaAnterior.split('/')[0] === 'inicio' ? rutaAnterior : 'plan-semanal'
   const compraHecha = semana.comprados.length > 0
 
-  const elegirPlatillo = (c: string, receta: Receta, seguir: boolean) => {
+  const elegirPlatillo = (c: string, receta: Receta, seguir: boolean, porciones = personas) => {
     const anterior = comidas?.[c]?.receta ? recetaPorId(comidas[c].receta!) : undefined
     const { dia, tiempo } = partes(c)
-    const nuevas: Comidas = { ...sinSobras(c, comidas ?? {}), [c]: { receta: receta.id } }
+    const nuevas: Comidas = { ...sinSobras(c, comidas ?? {}), [c]: { receta: receta.id, porciones: porciones === personas ? undefined : porciones } }
     const cuando = `${capital(diaDe(dia).nombre)} ${diaDe(dia).fecha} · ${textoTiempo(tiempo)}`
     // S1-01-02: después de comprar, la lista avisa que el plan cambió.
     if (anterior && compraHecha) {
@@ -192,14 +192,14 @@ export default function App() {
     const sig = seguir ? siguienteHueco(nuevas, tiempos) : undefined
     navegar(sig ? rutaSeguir(sig) : seguir ? 'plan-semanal/revisar' : regreso)
   }
-  const agregarDondeQuepa = (receta: Receta) => {
+  const agregarDondeQuepa = (receta: Receta, porciones?: number) => {
     const propios = tiempos.filter(t => esPara(receta, t))
     const c = siguienteHueco(comidas, propios.length ? propios : tiempos)
     if (!c) {
       avisar({ titulo: 'Tu semana ya está completa', mensaje: 'Cambia un platillo para hacerle lugar.', accion: { texto: 'Ver mi semana', alPulsar: () => { cerrarAviso(); navegar('plan-semanal') } } })
       return
     }
-    elegirPlatillo(c, receta, false)
+    elegirPlatillo(c, receta, false, porciones)
   }
   const planearColeccion = (nombre: string, suyas: Receta[]) => {
     const nuevas: Comidas = { ...comidas }
@@ -377,13 +377,15 @@ export default function App() {
             receta={receta}
             porciones={comida.porciones ?? personas}
             migas={[{ texto: 'Inicio', href: '#/inicio' }, { texto: receta.nombre }]}
-            momento={{ esHoy, corto: esHoy ? `Hoy ${tiempo === 'desayuno' ? 'al desayuno' : `a ${conArticulo(tiempo)}`}` : `${capital(d.nombre)} ${d.fecha}`, largo: `${capital(d.nombre)} ${d.fecha} · ${textoTiempo(tiempo)}` }}
+            momento={esHoy ? `Hoy ${tiempo === 'desayuno' ? 'al desayuno' : `a ${conArticulo(tiempo)}`}` : `${capital(d.nombre)} ${d.fecha}`}
             tieneTodo={tieneTodo(receta)}
             guardada={guardadas.includes(receta.id)}
             cocinada={!!comida.cocinado}
             onGuardar={() => guardarReceta(receta)}
             onTerminar={() => aplicar({ comidas: { ...comidas, [c]: { ...comida, cocinado: true } } }, '¡Buen provecho!', `Marcamos ${receta.nombre} como cocinado.`)}
             hrefCambiar={`#/plan-semanal/elegir/${dia}/${tiempo}`}
+            sobras={!!comida.sobras}
+            onPorciones={n => fijarPorciones(c, n)}
           />
         )
       }
@@ -394,9 +396,9 @@ export default function App() {
       const receta = tramos[1] ? recetaPorId(tramos[1]) : undefined
       if (receta)
         return (
-          <PaginaReceta key={ruta} receta={receta} porciones={personas} migas={[{ texto: 'Recetas', href: '#/recetas' }, { texto: receta.nombre }]} tieneTodo={tieneTodo(receta)} guardada={guardadas.includes(receta.id)} cocinada={false} onGuardar={() => guardarReceta(receta)} onAgregar={() => agregarDondeQuepa(receta)} />
+          <PaginaReceta key={ruta} receta={receta} porciones={personas} migas={[{ texto: 'Recetas', href: '#/recetas' }, { texto: receta.nombre }]} tieneTodo={tieneTodo(receta)} guardada={guardadas.includes(receta.id)} cocinada={false} onGuardar={() => guardarReceta(receta)} onAgregar={n => agregarDondeQuepa(receta, n)} />
         )
-      return <PaginaRecetas recetas={aptas} personas={personas} lista={lista} hrefReceta={hrefReceta} onAgregar={agregarDondeQuepa} />
+      return <PaginaRecetas recetas={aptas} personas={personas} lista={lista} hrefReceta={hrefReceta} onAgregar={r => agregarDondeQuepa(r)} />
     }
 
     if (seccion === 'colecciones')

@@ -3,6 +3,7 @@ import { TEXTO_DIFICULTAD, conArticulo, diaDe, partes, textoTiempo, type Comida 
 import { Icono } from './Icono'
 import tiempoIcono from '../assets/tiempo.svg'
 import dificultad from '../assets/dificultad.svg'
+import repetir from '../assets/repetir.svg'
 import sumar from '../assets/sumar.svg'
 import './TarjetaPlatillo.css'
 
@@ -54,5 +55,14 @@ export function TarjetaPlatillo({ clave, tiempo, comida, tamano = 'grande', onTo
     ) : (
       <a className={clases} href={`#/plan-semanal/elegir/${dia}/${tiempo}`}>{contenido}</a>
     )
-  return receta ? <a className={clases} href={`#/inicio/receta/${clave}`}>{contenido}</a> : <div className={clases}>{contenido}</div>
+  // Dos enlaces hermanos: la tarjeta abre la receta y el botón la cambia por otra.
+  return (
+    <div className={`platillo-caja platillo-caja--${tamano}`}>
+      {receta ? <a className={clases} href={`#/inicio/receta/${clave}`}>{contenido}</a> : <div className={clases}>{contenido}</div>}
+      <a className="platillo-cambiar" href={`#/plan-semanal/elegir/${dia}/${tiempo}`} title="Cambiar platillo" aria-label={`Cambiar ${conArticulo(tiempo)} del ${diaDe(dia).nombre}${receta ? `: ${receta.nombre}` : ''}`}>
+        <Icono src={repetir} size={tamano === 'mini' ? 14 : 16} />
+        {tamano !== 'mini' && <span className="platillo-cambiar-texto">Cambiar</span>}
+      </a>
+    </div>
+  )
 }

@@ -48,8 +48,6 @@ export function PaginaHoy({ comidas, tiempos, comprados, enCasa }: Props) {
       for (const i of ingredientesDe(c.receta!))
         if (!comprados.includes(i.ingrediente_id) && !enCasa.includes(i.ingrediente_id)) faltan.set(i.ingrediente_id, i.ingrediente.nombre)
 
-  const cambiable = deManana.find(c => c.tiempo === 'comida' && c.comida?.receta) ?? deManana.find(c => c.comida?.receta)
-
   return (
     <div className="pantalla pantalla--columna pantalla-hoy">
       <Encabezado titulo={titulo} detalle={detalle} />
@@ -60,14 +58,14 @@ export function PaginaHoy({ comidas, tiempos, comprados, enCasa }: Props) {
         {faltan.size > 0 && <Banner mensaje={`Para hoy te falta comprar: ${enumerar([...faltan.values()])}.`} accion="Ver mi lista" href="#/lista-super" />}
       </section>
       <section className="seccion" aria-label="Mañana">
-        <EncabezadoSeccion titulo={`Mañana, ${manana.nombre} ${manana.fecha}`} accion={cambiable && <a className="enlace-texto" href={`#/plan-semanal/elegir/${manana.n}/${cambiable.tiempo}`}>Cambiar platillo</a>} />
+        <EncabezadoSeccion titulo={`Mañana, ${manana.nombre} ${manana.fecha}`} />
         <ul className="platillos">
           {deManana.map(c => <li key={c.clave}><TarjetaPlatillo {...c} tamano="compacta" /></li>)}
         </ul>
       </section>
       <section className="seccion" aria-label="Toda la semana">
         <div className="semana-titulo">
-          <EncabezadoSeccion titulo="Toda la semana" accion={<a className="enlace-texto" href="#/plan-semanal">Editar semana</a>} />
+          <EncabezadoSeccion titulo="Toda la semana" />
           <p className="texto-ayuda">{plan.planeadas} de {plan.total} comidas planeadas</p>
         </div>
         <TableroSemana comidas={comidas} tiempos={tiempos} hoy={hoy.n} />

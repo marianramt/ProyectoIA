@@ -40,6 +40,19 @@ a.platillo:focus-visible, button.platillo:focus-visible { outline: 2px solid var
 .platillo--mini .platillo-cocinado { color: var(--text-success); }
 .platillo--mini .platillo-nombre { font-size: var(--text-base); font-weight: var(--font-weight-semibold); line-height: var(--leading); letter-spacing: var(--tracking); }
 
+/* Cambiar: cada platillo trae el suyo */
+.platillo-caja { position: relative; display: flex; width: 100%; min-width: 0; }
+.platillo-caja--mini { height: 100%; }
+.platillo-cambiar { position: absolute; top: var(--gap-4); right: var(--gap-4); display: inline-flex; align-items: center; justify-content: center; gap: var(--gap-1-5); min-height: 36px; padding: 0 var(--gap-3-5); border: 1px solid var(--border); border-radius: var(--radius-full); background: var(--card); font-size: var(--text-sm); font-weight: var(--font-weight-semibold); letter-spacing: var(--tracking); color: var(--foreground); text-decoration: none; transition: background-color var(--duration-state) var(--ease-out); }
+/* Zona de toque de 44 px aunque el botón se vea pequeño */
+.platillo-cambiar::after { content: ''; position: absolute; inset: -6px; }
+.platillo-cambiar:hover { background: var(--secondary); }
+.platillo-cambiar:active { background: var(--muted-pressed); }
+.platillo-cambiar:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.platillo-caja--compacta .platillo-cambiar { top: 50%; transform: translateY(-50%); }
+.platillo-caja--compacta .platillo-contenido { padding-right: 124px; }
+.platillo-caja--mini .platillo-cambiar { top: var(--gap-2); right: var(--gap-2); width: 32px; min-height: 32px; padding: 0; }
+
 button.platillo { border: 0; font: inherit; letter-spacing: var(--tracking); text-align: left; cursor: pointer; }
 
 /* Sin elegir */
@@ -73,8 +86,11 @@ button.platillo { border: 0; font: inherit; letter-spacing: var(--tracking); tex
 @container (max-width: 1099px) {
   .tablero { grid-template-columns: repeat(7, 164px); overflow-x: auto; scroll-snap-type: x proximity; padding: 3px; margin: -3px; }
   .tablero-dia { scroll-snap-align: start; }
-  .platillo--compacta .platillo-foto { width: 72px; height: 88px; }
+  .platillo--compacta .platillo-foto { width: 56px; height: 88px; }
   .platillo--compacta .platillo-contenido { padding: var(--gap-2) var(--gap-3); }
+  .platillo-caja--compacta .platillo-cambiar { right: var(--gap-3); width: 36px; padding: 0; }
+  .platillo-caja--compacta .platillo-cambiar-texto { display: none; }
+  .platillo-caja--compacta .platillo-contenido { padding-right: 56px; }
   .platillo--grande .platillo-foto { height: 150px; }
   .platillo--grande .platillo-nombre { font-size: 22px; }
 }
