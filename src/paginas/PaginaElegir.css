@@ -1,0 +1,20 @@
+.interruptor-fila { display: flex; align-items: center; gap: var(--gap-4); padding: var(--gap-3) 0; border-bottom: 1px solid var(--gris-300); font-size: var(--text-base); line-height: var(--leading); cursor: pointer; }
+.interruptor-fila > span { flex: 1; }
+.interruptor-fila > span > span { display: block; }
+.interruptor-fila .panel-ayuda { margin-top: var(--gap-0-5); font-size: var(--text-sm); color: var(--panel-foreground); }
+.interruptor-fila input {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 24px;
+  margin: 0;
+  appearance: none;
+  border-radius: var(--radius-full);
+  background: var(--gris-300);
+  cursor: pointer;
+  transition: background-color var(--duration-state) var(--ease-out);
+}
+.interruptor-fila input::after { content: ''; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: var(--radius-full); background: var(--card); transition: transform var(--duration-state) var(--ease-out); }
+.interruptor-fila input:checked { background: var(--destacado); }
+.interruptor-fila input:checked::after { transform: translateX(20px); background: var(--panel); }
+.interruptor-fila input:focus-visible { outline: 2px solid var(--panel-foreground); outline-offset: 2px; }

@@ -1,0 +1,6 @@
+.cifras { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap-3); margin: 0; }
+.cifras > div { display: flex; flex-direction: column-reverse; justify-content: space-between; min-height: 170px; padding: 22px; border-radius: var(--radius-4xl); background: var(--muted); }
+.cifras dt { font-size: var(--text-lg); line-height: var(--leading-lg); color: var(--muted-foreground); }
+.cifras dd { margin: 0; font-size: var(--text-7xl); font-weight: var(--font-weight-light); line-height: var(--leading-titulo); letter-spacing: var(--tracking-titulo); }
+.cifras .is-destacada { background: var(--destacado); }
+.cifras .is-destacada dt, .cifras .is-destacada dd { color: var(--destacado-foreground); }

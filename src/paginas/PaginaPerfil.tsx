@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import iconoCheck from '../assets/check.svg'
 import spinner from '../assets/spinner.svg'
+import { SelectorCantidad } from '../componentes/SelectorCantidad'
 import type { Dieta } from '../entidades'
 import './PaginaPerfil.css'
 
@@ -14,6 +15,8 @@ export type Perfil = {
   evita: string[]
   dieta: Dieta
   noGusta: string
+  /** Usuaria.personas_por_defecto */
+  personas: number
 }
 
 const ALIMENTOS = ['Gluten', 'Lácteos', 'Huevo', 'Nueces', 'Mariscos']
@@ -100,7 +103,6 @@ export function PaginaPerfil({ perfil, onGuardar, onCancelar }: Props) {
   const [borrador, setBorrador] = useState<Perfil>(perfil)
   const [tocados, setTocados] = useState<Record<CampoTexto, boolean>>({ nombre: false, usuario: false, correo: false })
   const [guardando, setGuardando] = useState(false)
-  const [toast, setToast] = useState(false)
   const refs = {
     nombre: useRef<HTMLInputElement>(null),
     usuario: useRef<HTMLInputElement>(null),
@@ -110,12 +112,6 @@ export function PaginaPerfil({ perfil, onGuardar, onCancelar }: Props) {
 
   // Si el perfil guardado cambia desde fuera, el borrador se sincroniza.
   useEffect(() => setBorrador(perfil), [perfil])
-
-  useEffect(() => {
-    if (!toast) return
-    const t = setTimeout(() => setToast(false), 4000)
-    return () => clearTimeout(t)
-  }, [toast])
 
   // Guard del Campo: no mostrar Error hasta que se haya salido del campo (o se intente guardar).
   const errorDe = (c: CampoTexto) => (tocados[c] ? validar(c, borrador[c]) : null)
@@ -144,7 +140,6 @@ export function PaginaPerfil({ perfil, onGuardar, onCancelar }: Props) {
         noGusta: borrador.noGusta.trim(),
       })
       setGuardando(false)
-      setToast(true)
     }, 700)
   }
 
@@ -157,15 +152,15 @@ export function PaginaPerfil({ perfil, onGuardar, onCancelar }: Props) {
   return (
     <div className="perfil">
       <header className="perfil-encabezado">
-        <p className="perfil-eyebrow">Tu perfil</p>
+        <p className="etiqueta solo-movil">Tu perfil</p>
         <h1 className="perfil-titulo">
-          Mi perfil. <span>Tus datos y preferencias.</span>
+          Mi perfil<b className="solo-escritorio">.</b> <span className="solo-escritorio">Tus datos y preferencias.</span>
         </h1>
       </header>
 
       <form className="perfil-formulario" onSubmit={enviar} noValidate>
-        <section className="perfil-seccion" aria-labelledby={`${uid}-datos`}>
-          <h2 id={`${uid}-datos`} className="perfil-pregunta">
+        <section className="perfil-tarjeta perfil-tarjeta--datos" aria-labelledby={`${uid}-datos`}>
+          <h2 id={`${uid}-datos`} className="perfil-tarjeta-titulo">
             Datos de la cuenta
           </h2>
           <Campo
@@ -205,6 +200,20 @@ export function PaginaPerfil({ perfil, onGuardar, onCancelar }: Props) {
             inputRef={refs.correo}
           />
         </section>
+
+        <section className="perfil-tarjeta" aria-labelledby={`${uid}-preferencias`}>
+        <div className="perfil-seccion">
+          <h2 id={`${uid}-preferencias`} className="perfil-tarjeta-titulo">Preferencias de comida</h2>
+          <p className="perfil-subtexto">Con esto ajustamos tus sugerencias y tu lista del súper.</p>
+        </div>
+
+        <div className="perfil-seccion">
+          <h3 className="perfil-pregunta">¿Para cuántas personas cocinan?</h3>
+          <div className="perfil-personas">
+            <SelectorCantidad etiqueta="Personas" valor={borrador.personas} onCambio={v => set('personas', v)} />
+          </div>
+          <p className="perfil-subtexto">Ajusta las cantidades de cada receta.</p>
+        </div>
 
         <fieldset className="perfil-seccion">
           <legend className="perfil-pregunta">¿Alguien en casa evita algún alimento?</legend>
@@ -254,8 +263,12 @@ export function PaginaPerfil({ perfil, onGuardar, onCancelar }: Props) {
           ayuda="Lo quitamos de tus sugerencias."
           placeholder="Ej. cilantro, hígado"
         />
+        </section>
 
         <div className="perfil-acciones">
+          <button type="button" className="boton boton--fantasma" onClick={cancelar} disabled={guardando}>
+            Cancelar
+          </button>
           <button
             type="submit"
             className="boton boton--principal"
@@ -265,15 +278,8 @@ export function PaginaPerfil({ perfil, onGuardar, onCancelar }: Props) {
             {guardando && <img className="boton-spinner" src={spinner} alt="" width={16} height={16} />}
             {guardando ? 'Guardando…' : 'Guardar cambios'}
           </button>
-          <button type="button" className="boton boton--fantasma" onClick={cancelar} disabled={guardando}>
-            Ahora no
-          </button>
         </div>
       </form>
-
-      <div className="toast-region" role="status" aria-live="polite">
-        {toast && <div className="toast">Cambios guardados</div>}
-      </div>
     </div>
   )
 }

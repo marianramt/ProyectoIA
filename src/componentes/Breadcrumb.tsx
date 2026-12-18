@@ -1,5 +1,8 @@
 import './Breadcrumb.css'
 
+import { Icono } from './Icono'
+import casa from '../assets/casa.svg'
+
 export type Miga = { texto: string; href?: string }
 
 /**
@@ -21,6 +24,7 @@ export function Breadcrumb({ migas }: { migas: Miga[] }) {
                 </span>
               ) : (
                 <a className="breadcrumb-item" href={m.href}>
+                  {m.href === '#/inicio' && <Icono src={casa} size={16} />}
                   {m.texto}
                 </a>
               )}

@@ -1,0 +1,18 @@
+.pasos-receta { margin: 0; padding: var(--gap-1) var(--gap-5); border-radius: var(--radius-4xl); background: var(--muted); list-style: none; }
+.pasos-receta > li { display: flex; gap: var(--gap-4); padding: 18.5px; border: 1.5px solid transparent; border-radius: var(--radius-4xl); }
+.pasos-receta > li.is-actual { border-color: var(--primary); background: var(--card); }
+.paso-indicador { display: flex; flex: none; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: var(--radius-full); background: var(--card); font-size: var(--text-sm); font-weight: var(--font-weight-semibold); }
+.is-actual > .paso-indicador { background: var(--primary); color: var(--primary-foreground); }
+.is-hecho > .paso-indicador { background: var(--secondary); }
+.pasos-receta > li > div { flex: 1; min-width: 0; }
+.pasos-receta p { margin: 0; }
+.paso-titulo { display: flex; justify-content: space-between; gap: var(--gap-3); font-size: var(--text-lg); font-weight: var(--font-weight-light); line-height: var(--leading-lg); }
+.paso-titulo span:last-child { flex: none; font-size: var(--text-sm); font-weight: var(--font-weight-semibold); }
+.is-hecho .paso-titulo { color: var(--muted-foreground); }
+.pasos-receta .paso-descripcion { margin-top: var(--gap-2); font-size: var(--text-sm); line-height: var(--leading); color: var(--muted-foreground); }
+.pasos-receta .paso-etiquetas { display: flex; flex-wrap: wrap; gap: var(--gap-2); margin-top: var(--gap-2); }
+@container (max-width: 767px) {
+  .pasos-receta { display: flex; flex-direction: column; gap: var(--gap-3); padding: 0; background: none; }
+  .pasos-receta > li { background: var(--muted); }
+  .chip-escala { display: none; }
+}

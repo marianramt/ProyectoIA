@@ -26,6 +26,9 @@
   --gris-300: #c9c9c6;
   --verde-800: #093619;
   --panel: #011702;
+  --info-subtle: #f1f3f5;
+  --text-info: #323d48;
+  --text-success: #15803d;
   --panel-foreground: #ffffff;
 
   /* Efectos */
@@ -44,6 +47,7 @@
   --gap-6: 24px;
   --gap-7: 28px;
   --gap-8: 32px;
+  --gap-10: 40px;
 
   /* Radios */
   --radius-full: 9999px;
@@ -63,6 +67,7 @@
   --text-xl: 20px;
   --text-4xl: 28px;
   --text-6xl: 44px;
+  --text-7xl: 48px;
   --leading: 1.45;
   --leading-titulo: 1.08;
   --leading-xl: 1.2;

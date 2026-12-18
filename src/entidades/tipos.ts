@@ -17,7 +17,8 @@ export type EtiquetaDieta = 'vegetariana' | 'vegana' | 'sin_gluten' | 'sin_lacte
 export type Alergeno = 'gluten' | 'lacteos' | 'huevo' | 'nueces' | 'mariscos'
 export type Dificultad = 'facil' | 'media' | 'dificil'
 export type TiempoComida = 'desayuno' | 'comida' | 'cena'
-export type Unidad = 'g' | 'ml' | 'pieza'
+/** `g` y `ml` se suman; el resto son presentaciones del súper y se redondean hacia arriba. */
+export type Unidad = 'g' | 'ml' | 'pieza' | 'manojo' | 'paquete' | 'lata' | 'bolsa'
 
 /* ---------- Entidades ---------- */
 

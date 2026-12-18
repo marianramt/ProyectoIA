@@ -1,6 +1,8 @@
-/* Pantalla «24 · Preferencias» + sección Datos de la cuenta */
+/* Pantallas «24 · Mi perfil» y «25 · móvil»: una columna centrada, dividida en tarjetas */
 .perfil {
-  padding: var(--gap-2) var(--gap-8) 48px;
+  max-width: 784px;
+  margin: 0 auto;
+  padding: var(--gap-10) var(--gap-8) 48px;
   font-family: var(--font-sans);
   letter-spacing: var(--tracking);
   color: var(--foreground);
@@ -10,17 +12,9 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  margin-bottom: var(--gap-7);
+  margin-bottom: var(--gap-10);
 }
-.perfil-eyebrow {
-  margin: 0;
-  font-size: var(--text-sm);
-  font-weight: 500;
-  line-height: 1.4;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted-foreground);
-}
+.perfil-titulo b { font-weight: inherit; }
 .perfil-titulo {
   margin: 0;
   font-size: var(--text-6xl);
@@ -35,9 +29,25 @@
 .perfil-formulario {
   display: flex;
   flex-direction: column;
-  gap: 36px;
-  max-width: 640px;
+  gap: var(--gap-6);
 }
+.perfil-tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-8);
+  padding: var(--gap-10);
+  border-radius: var(--radius-4xl);
+  background: var(--muted);
+}
+.perfil-tarjeta--datos { gap: var(--gap-5); }
+.perfil-tarjeta-titulo {
+  margin: 0;
+  font-size: var(--text-4xl);
+  font-weight: var(--font-weight-light);
+  line-height: var(--leading-titulo);
+  letter-spacing: var(--tracking-titulo);
+}
+.perfil-personas { width: 240px; }
 
 .perfil-seccion {
   display: flex;
@@ -47,9 +57,6 @@
   margin: 0;
   padding: 0;
   border: 0;
-}
-section.perfil-seccion {
-  gap: var(--gap-5);
 }
 .perfil-pregunta {
   margin: 0;
@@ -65,8 +72,8 @@ section.perfil-seccion {
   color: var(--muted-foreground);
 }
 .perfil-opciones {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--gap-2);
 }
 
@@ -197,41 +204,24 @@ section.perfil-seccion {
 /* ---------- Botón ---------- */
 .perfil-acciones {
   display: flex;
+  justify-content: flex-end;
   gap: 12px;
-}
-
-/* ---------- Toast ---------- */
-.toast-region {
-  position: fixed;
-  left: 50%;
-  bottom: var(--gap-6);
-  transform: translateX(-50%);
-  z-index: 60;
-}
-.toast {
-  padding: var(--gap-3) var(--gap-5);
-  border-radius: var(--radius-full);
-  background: var(--foreground);
-  color: var(--background);
-  font-size: var(--text-base);
-  white-space: nowrap;
-  animation: toast-entrar var(--duration-panel) var(--ease-out);
-}
-@keyframes toast-entrar {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: none; }
+  margin-top: var(--gap-4);
 }
 
 /* ---------- Móvil: botones a todo el ancho, principal arriba ---------- */
 @container (max-width: 767px) {
   .perfil {
-    padding: var(--gap-2) var(--gap-4) 40px;
+    padding: var(--gap-6) var(--gap-4) var(--gap-6);
   }
-  .perfil-titulo {
-    font-size: 32px;
-  }
+  .perfil-encabezado { gap: var(--gap-1-5); margin-bottom: var(--gap-6); }
+  .perfil-titulo { font-size: var(--text-4xl); }
+  .perfil-formulario { gap: var(--gap-4); }
+  .perfil-tarjeta { padding: var(--gap-5); }
+  .perfil-tarjeta-titulo { font-size: 22px; }
+  .perfil-opciones { grid-template-columns: minmax(0, 1fr); }
   .perfil-acciones {
-    flex-direction: column;
+    flex-direction: column-reverse;
   }
   .perfil-acciones .boton {
     width: 100%;

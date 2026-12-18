@@ -108,3 +108,36 @@
   border-radius: var(--radius-full);
   background: var(--destacado-foreground);
 }
+
+.boton { text-decoration: none; }
+/* Principal con flecha: texto + círculo blanco */
+.boton--con-flecha {
+  justify-content: space-between;
+  gap: var(--gap-6);
+  padding: var(--gap-1) var(--gap-1) var(--gap-1) var(--gap-5);
+}
+.boton--con-flecha .boton-circulo { background: var(--card); color: var(--primary); }
+.boton--destacado .boton-circulo { color: var(--destacado); }
+
+/* Suave: borde gris (acción secundaria) */
+.boton--suave {
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--foreground);
+}
+.boton--suave:hover { background: var(--card); }
+.boton--suave:active { background: var(--muted-pressed); }
+
+/* Contorno inverso: sobre el panel oscuro */
+.boton--inverso {
+  border: 1px solid var(--panel-foreground);
+  background: transparent;
+  color: var(--panel-foreground);
+  font-size: var(--text-base);
+}
+.boton--inverso:hover { background: rgba(255, 255, 255, 0.12); }
+.boton--inverso:focus-visible,
+.panel .boton--destacado:focus-visible {
+  box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--panel-foreground);
+}
+.boton--sin-borde { border-color: transparent; }
