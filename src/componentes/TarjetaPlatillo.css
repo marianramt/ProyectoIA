@@ -78,7 +78,7 @@ a.platillo:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; 
 }
 @container (max-width: 767px) {
   .platillos { grid-template-columns: minmax(0, 1fr); }
-  .platillo--compacta .platillo-foto { width: 88px; height: 88px; }
+  .platillo--compacta .platillo-foto { width: 108px; height: 108px; }
   .platillo--vacio.platillo--grande { min-height: 120px; }
   .platillo--vacio.platillo--compacta { min-height: 72px; }
   .tablero { margin-right: calc(var(--gap-4) * -1); }
