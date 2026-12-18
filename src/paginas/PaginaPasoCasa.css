@@ -10,7 +10,15 @@
 .casa-comida:has(:checked) { border-color: var(--primary); background: var(--secondary); }
 .casa-comida :checked + .casa-comida-marca { border-color: var(--primary); background: var(--primary); color: var(--primary-foreground); }
 .casa-comida:has(:focus-visible) { outline: 2px solid var(--ring); outline-offset: 2px; }
-.guiado-centro a { color: var(--primary); }
+.semanas.casa-semanas { justify-content: safe center; }
+.casa-preferencias summary { display: flex; align-items: center; justify-content: space-between; gap: var(--gap-4); padding: var(--gap-4) var(--gap-2); border-bottom: 1px solid var(--gris-200); border-radius: var(--radius-sm) var(--radius-sm) 0 0; font-size: var(--text-xl); font-weight: var(--font-weight-light); line-height: var(--leading-xl); letter-spacing: var(--tracking-xl); cursor: pointer; list-style: none; }
+.casa-preferencias summary::-webkit-details-marker { display: none; }
+.casa-preferencias summary:hover { background: var(--muted); }
+.casa-preferencias summary:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.casa-preferencias small { display: block; margin-top: var(--gap-2); font-size: var(--text-base); font-weight: var(--font-weight-normal); line-height: var(--leading); letter-spacing: var(--tracking); color: var(--muted-foreground); }
+.casa-preferencias summary .icono { transform: rotate(90deg); transition: transform var(--duration-state) var(--ease-out); }
+.casa-preferencias[open] summary .icono { transform: rotate(-90deg); }
+.casa-preferencias-cuerpo { display: flex; flex-direction: column; gap: var(--gap-6); padding: var(--gap-8) var(--gap-2) 0; }
 .guiado .boton:disabled { opacity: 0.4; cursor: not-allowed; }
 @container (max-width: 767px) {
   .casa-comidas { gap: var(--gap-2); }

@@ -7,7 +7,7 @@ import { Icono } from '../componentes/Icono'
 import { LineaDato } from '../componentes/LineaDato'
 import { SelectorCantidad } from '../componentes/SelectorCantidad'
 import { PASOS, type Receta } from '../entidades'
-import { TEXTO_DIFICULTAD, formatoReceta, ingredientesDe, plural } from '../estado/semana'
+import { TEXTO_DIFICULTAD, formatoReceta, ingredientesDe, plural, textoBasicos } from '../estado/semana'
 import guardarIcono from '../assets/guardar.svg'
 import palomita from '../assets/palomita.svg'
 import repetir from '../assets/repetir.svg'
@@ -34,6 +34,7 @@ type Props = {
 
 /** Pantallas «18 · Receta» y «19 · Receta · móvil»: datos, ingredientes y pasos, en ese orden. */
 export function PaginaReceta({ receta, porciones, migas, momento, sobras, tieneTodo, guardada, cocinada, onGuardar, onTerminar, onPorciones, hrefCambiar, onAgregar }: Props) {
+  const basicos = textoBasicos(receta.id)
   const pasos = PASOS.filter(p => p.receta_id === receta.id)
   const [propias, setPropias] = useState(porciones)
   const para = onPorciones ? porciones : propias
@@ -75,9 +76,10 @@ export function PaginaReceta({ receta, porciones, migas, momento, sobras, tieneT
         </div>
         <ul className="receta-ingredientes">
           {ingredientesDe(receta.id).map(i => (
-            <LineaDato key={i.ingrediente_id} texto={i.ingrediente.nombre} dato={formatoReceta((i.cantidad * para) / receta.porciones_base, i.unidad)} />
+            <LineaDato key={i.ingrediente_id} texto={i.ingrediente.nombre} dato={formatoReceta((i.cantidad * para) / receta.porciones_base, i.ingrediente)} />
           ))}
         </ul>
+        {basicos && <p className="texto-ayuda receta-basicos">Básicos: {basicos}. Revisa si tienes.</p>}
       </section>
       <section className="seccion" aria-label="Pasos">
         <EncabezadoSeccion

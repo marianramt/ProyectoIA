@@ -41,7 +41,7 @@ src/
 | `#/perfil` | 24 / 25 · Mi perfil |
 | `#/acerca-de`, `#/contacto` | En construcción |
 
-La semana es de ejemplo (7 al 13 de diciembre, hoy = miércoles 9). La lista del súper se calcula a partir del plan, así que sus cifras pueden diferir de las de Figma.
+Las semanas usan la fecha real: de la semana en curso solo se planean los días que faltan y, desde el viernes, se propone la próxima. La lista del súper se calcula a partir del plan, así que sus cifras pueden diferir de las de Figma.
 
 ## Scripts
 

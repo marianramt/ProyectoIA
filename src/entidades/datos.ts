@@ -2,13 +2,18 @@ import type { Alergeno, Categoria, EtiquetaDieta, Ingrediente, MenuPrearmado, Me
 
 /* Datos de ejemplo del JTBD-01. Se sustituirán por la API. */
 
-/* ---------- Semana de ejemplo (la de las pantallas de Figma) ---------- */
+/* ---------- Semana en curso ---------- */
+
+const ahora = new Date()
+/** 1 = lunes … 7 = domingo. */
+const hoy = ((ahora.getDay() + 6) % 7) + 1
 
 export const SEMANA = {
   /** Lunes de la semana en curso; las siguientes se calculan a partir de aquí. */
-  lunes: [2026, 11, 7] as const,
-  /** Día de hoy en la semana de ejemplo: miércoles 9. */
-  hoy: 3,
+  lunes: [ahora.getFullYear(), ahora.getMonth(), ahora.getDate() - hoy + 1] as const,
+  hoy,
+  /** Semana que se propone planear: desde el viernes, la próxima. */
+  propuesta: hoy >= 5 ? 1 : 0,
 }
 
 export const DIAS = [
@@ -43,9 +48,12 @@ export const SECCIONES_SUPER: SeccionSuper[] = [
   { id: 'carnes', nombre: 'Carnes', orden: 2 },
   { id: 'lacteos', nombre: 'Lácteos y huevo', orden: 3 },
   { id: 'abarrotes', nombre: 'Tortillería y abarrotes', orden: 4 },
+  { id: 'basicos', nombre: 'Básicos de cocina', orden: 5, nota: 'Revisa si tienes' },
 ]
 
-const ing = (id: string, nombre: string, seccion_id: string, unidad_base: Unidad, alergenos: Alergeno[] = []): Ingrediente => ({ id, nombre, seccion_id, unidad_base, alergenos })
+const ing = (id: string, nombre: string, seccion_id: string, unidad_base: Unidad, alergenos: Alergeno[] = [], contenido?: Ingrediente['contenido']): Ingrediente => ({ id, nombre, seccion_id, unidad_base, alergenos, contenido })
+const g = (cantidad: number) => ({ cantidad, unidad: 'g' as const })
+const ml = (cantidad: number) => ({ cantidad, unidad: 'ml' as const })
 
 export const INGREDIENTES: Ingrediente[] = [
   ing('jitomate', 'Jitomate', 'verduras', 'g'),
@@ -67,22 +75,31 @@ export const INGREDIENTES: Ingrediente[] = [
   ing('carne-molida', 'Carne molida', 'carnes', 'g'),
   ing('chambarete', 'Chambarete de res', 'carnes', 'g'),
   ing('queso-fresco', 'Queso fresco', 'lacteos', 'g', ['lacteos']),
-  ing('crema', 'Crema', 'lacteos', 'pieza', ['lacteos']),
+  ing('crema', 'Crema', 'lacteos', 'envase', ['lacteos'], ml(450)),
   ing('queso-oaxaca', 'Queso Oaxaca', 'lacteos', 'g', ['lacteos']),
   ing('huevo', 'Huevo', 'lacteos', 'pieza', ['huevo']),
   ing('leche', 'Leche', 'lacteos', 'ml', ['lacteos']),
   ing('tortillas', 'Tortillas de maíz', 'abarrotes', 'g'),
   ing('tostadas', 'Tostadas', 'abarrotes', 'pieza'),
-  ing('fideo', 'Fideo', 'abarrotes', 'paquete', ['gluten']),
-  ing('maiz-pozolero', 'Maíz pozolero', 'abarrotes', 'lata'),
+  ing('fideo', 'Fideo', 'abarrotes', 'paquete', ['gluten'], g(200)),
+  ing('maiz-pozolero', 'Maíz pozolero', 'abarrotes', 'lata', [], g(800)),
+  ing('garbanzo', 'Garbanzo cocido', 'abarrotes', 'lata', [], g(400)),
   ing('chile-guajillo', 'Chile guajillo', 'abarrotes', 'g'),
+  ing('chile-pasilla', 'Chile pasilla', 'abarrotes', 'g'),
+  ing('chipotle', 'Chile chipotle', 'abarrotes', 'lata', [], g(200)),
   ing('bolillo', 'Bolillo', 'abarrotes', 'pieza', ['gluten']),
-  ing('frijoles', 'Frijoles refritos', 'abarrotes', 'bolsa'),
-  ing('avena', 'Avena', 'abarrotes', 'paquete', ['gluten']),
+  ing('frijoles', 'Frijoles refritos', 'abarrotes', 'bolsa', [], g(430)),
+  ing('avena', 'Avena', 'abarrotes', 'paquete', ['gluten'], g(400)),
   ing('arroz', 'Arroz', 'abarrotes', 'g'),
   ing('mole', 'Mole en pasta', 'abarrotes', 'g', ['nueces']),
   ing('lenteja', 'Lenteja', 'abarrotes', 'g'),
   ing('tamales', 'Tamales', 'abarrotes', 'pieza'),
+  ing('masa', 'Masa de maíz', 'abarrotes', 'g'),
+  // Muchas tablillas llevan almendra.
+  ing('chocolate', 'Chocolate de mesa', 'abarrotes', 'g', ['nueces']),
+  ing('aceite', 'Aceite', 'basicos', 'ml'),
+  ing('sal', 'Sal', 'basicos', 'al_gusto'),
+  ing('limon', 'Limón', 'basicos', 'pieza'),
 ]
 
 /* ---------- Recetas ---------- */
@@ -128,10 +145,10 @@ const receta = (
 }
 
 receta('tostadas-de-tinga', 'Tostadas de tinga', 'antojitos', 'facil', 'Pollo · Jitomate · Chipotle', [SG],
-  { pechuga: 500, jitomate: 500, cebolla: 1, crema: 0.25, tostadas: 12 },
+  { pechuga: 500, jitomate: 500, cebolla: 1, crema: 0.25, tostadas: 12, chipotle: 0.25 },
   [['Cuece el pollo', 12, 'Cuece la pechuga con sal y deshébrala.', true], ['Prepara la tinga', 8, 'Guisa la cebolla con jitomate y chipotle.', true], ['Mezcla', 3, 'Agrega el pollo y deja que se impregne.'], ['Arma las tostadas', 2, 'Sirve sobre la tostada con crema.']])
 receta('sopa-de-tortilla', 'Sopa de tortilla', 'sopas', 'facil', 'Tortilla · Jitomate · Chile pasilla', [V, SG],
-  { tortillas: 250, jitomate: 500, cebolla: 1, 'queso-fresco': 100 },
+  { tortillas: 250, jitomate: 500, cebolla: 1, 'queso-fresco': 100, 'chile-pasilla': 20 },
   [['Dora las tortillas', 8, 'Corta en tiras y dora en aceite.', true], ['Licúa el caldillo', 5, 'Licúa jitomate, cebolla y chile pasilla.', true], ['Hierve', 15, 'Cocina el caldillo a fuego medio.'], ['Sirve', 2, 'Agrega tortilla y queso al servir.']])
 receta('chilaquiles-verdes', 'Chilaquiles verdes', 'desayunos', 'facil', 'Tortilla · Tomate verde · Crema', [V, SG],
   { tortillas: 300, 'tomate-verde': 500, crema: 0.25 },
@@ -149,7 +166,7 @@ receta('calabacitas-con-queso', 'Calabacitas con queso', 'guisados', 'facil', 'C
   { calabacita: 4, elote: 2, 'queso-fresco': 150, jitomate: 250 },
   [['Pica la verdura', 8, 'Corta calabacita y jitomate en cubos.', true], ['Guisa', 18, 'Cocina con elote a fuego medio.'], ['Agrega el queso', 4, 'Incorpora el queso y sirve.']])
 receta('caldo-tlalpeno', 'Caldo tlalpeño', 'caldos', 'media', 'Pollo · Garbanzo · Chipotle', [SG, SL],
-  { pechuga: 450, calabacita: 1, jitomate: 300 },
+  { pechuga: 450, calabacita: 1, jitomate: 300, cebolla: 0.5, garbanzo: 1, chipotle: 0.25 },
   [['Cuece el pollo', 25, 'Cuece la pechuga con cebolla y sal.', true], ['Prepara el caldillo', 8, 'Licúa jitomate con chipotle.', true], ['Suma la verdura', 12, 'Agrega calabacita y garbanzo.'], ['Deshebra', 3, 'Regresa el pollo deshebrado.'], ['Sazona', 1, 'Prueba y ajusta la sal.'], ['Sirve', 1, 'Sirve con limón.']])
 receta('enmoladas', 'Enmoladas', 'antojitos', 'media', 'Mole · Pollo · Tortilla', [SG],
   { mole: 250, pechuga: 450, tortillas: 400, 'queso-fresco': 100 },
@@ -161,10 +178,10 @@ receta('chilaquiles-rojos', 'Chilaquiles rojos', 'desayunos', 'facil', 'Tortilla
   { tortillas: 300, jitomate: 500, crema: 0.25 },
   [['Prepara la salsa', 10, 'Asa y licúa el jitomate.', true], ['Dora las tortillas', 7, 'Corta en triángulos y dora.', true], ['Mezcla y sirve', 3, 'Baña con salsa y termina con crema.']])
 receta('tinga-de-pollo', 'Tinga de pollo', 'guisados', 'facil', 'Pollo · Jitomate · Cebolla', [SG, SL],
-  { pechuga: 500, jitomate: 500, cebolla: 1 },
+  { pechuga: 500, jitomate: 500, cebolla: 1, chipotle: 0.25 },
   [['Cuece el pollo', 15, 'Cuece la pechuga y deshébrala.', true], ['Guisa', 10, 'Sofríe cebolla, jitomate y chipotle.', true], ['Mezcla', 5, 'Agrega el pollo y sazona.']])
 receta('enchiladas-verdes', 'Enchiladas verdes', 'antojitos', 'media', 'Pollo · Tomate verde · Tortilla', [SG],
-  { pechuga: 450, 'tomate-verde': 800, tortillas: 450, 'queso-fresco': 200, crema: 0.5, cilantro: 0.5 },
+  { pechuga: 450, 'tomate-verde': 800, tortillas: 450, 'queso-fresco': 200, crema: 0.5, cilantro: 0.5, cebolla: 0.5, 'chile-serrano': 3 },
   [['Cuece el pollo', 25, 'Cuece la pechuga con cebolla y sal; deshébrala.', true], ['Prepara la salsa', 10, 'Hierve el tomate verde con chile serrano y lícualo con cilantro.', true], ['Pasa las tortillas', 5, 'Calienta las tortillas en aceite para que no se rompan.'], ['Rellena y baña', 3, 'Rellena con pollo, enrolla y cubre con la salsa caliente.'], ['Sirve', 2, 'Termina con crema y queso fresco.']])
 receta('quesadillas', 'Quesadillas', 'antojitos', 'facil', 'Queso Oaxaca · Tortilla', [V, SG],
   { 'queso-oaxaca': 300, tortillas: 400 },
@@ -191,16 +208,16 @@ receta('pozole', 'Pozole rojo', 'sopas', 'media', 'Cerdo · Maíz pozolero · Gu
   { maciza: 1000, 'maiz-pozolero': 1, 'chile-guajillo': 50, jitomate: 300, cebolla: 2, lechuga: 0.5 },
   [['Cuece la carne', 40, 'Cuece la maciza hasta que esté suave.', true], ['Prepara el chile', 10, 'Hidrata y licúa el guajillo con jitomate.', true], ['Junta todo', 8, 'Agrega maíz y chile al caldo.'], ['Sirve', 2, 'Acompaña con lechuga.']])
 receta('calabacitas', 'Calabacitas a la mexicana', 'guisados', 'facil', 'Calabacita · Jitomate · Chile', [V, VG, SG, SL],
-  { calabacita: 3 },
+  { calabacita: 3, jitomate: 300, 'chile-serrano': 2 },
   [['Pica la verdura', 8, 'Corta todo en cubos.', true], ['Guisa', 17, 'Cocina tapado a fuego medio.']])
 receta('caldo-de-pollo', 'Caldo de pollo', 'caldos', 'facil', 'Pollo · Calabacita · Cilantro', [SG, SL],
   { pechuga: 450, calabacita: 1, cebolla: 1, cilantro: 0.5 },
   [['Cuece el pollo', 25, 'Cuece la pechuga con cebolla.', true], ['Agrega la verdura', 12, 'Suma calabacita y cilantro.'], ['Sirve', 3, 'Acompaña con limón.']])
 receta('sopa-de-fideo', 'Sopa de fideo', 'sopas', 'facil', 'Fideo · Jitomate', [V, VG, SL],
-  { fideo: 2 },
+  { fideo: 2, jitomate: 300 },
   [['Dora el fideo', 5, 'Dóralo en aceite sin quemarlo.', true], ['Hierve', 15, 'Agrega caldillo de jitomate y cuece.']])
 receta('quesadillas-de-flor', 'Quesadillas de flor de calabaza', 'antojitos', 'facil', 'Flor de calabaza · Queso · Tortilla', [V, SG],
-  { 'flor-calabaza': 1, 'queso-oaxaca': 250, tortillas: 400 },
+  { 'flor-calabaza': 1, 'queso-oaxaca': 250, tortillas: 400, cebolla: 0.5 },
   [['Saltea la flor', 8, 'Cocina la flor con cebolla.', true], ['Arma y dora', 12, 'Rellena las tortillas y dora en comal.']])
 receta('pollo-con-verduras', 'Pollo con verduras', 'guisados', 'facil', 'Pollo · Calabacita · Zanahoria', [SG, SL],
   { pechuga: 500, calabacita: 2, zanahoria: 3 },
@@ -221,11 +238,22 @@ receta('caldo-de-res', 'Caldo de res', 'caldos', 'media', 'Res · Elote · Calab
   { chambarete: 1000, elote: 2, calabacita: 2, zanahoria: 2 },
   [['Cuece la carne', 35, 'Cuece en olla de presión.', true], ['Agrega la verdura', 15, 'Suma elote, calabacita y zanahoria.']])
 receta('champurrado', 'Tamales con champurrado', 'antojitos', 'media', 'Tamal · Chocolate · Leche', [V, SG],
-  { tamales: 8, leche: 1000 },
+  { tamales: 8, leche: 1000, chocolate: 180, masa: 150 },
   [['Calienta los tamales', 20, 'Caliéntalos al vapor.', true], ['Prepara el champurrado', 25, 'Disuelve la masa y el chocolate en leche.', true]])
 receta('crema-de-elote', 'Crema de elote', 'sopas', 'facil', 'Elote · Leche · Crema', [V, SG],
   { elote: 4, leche: 500, crema: 0.25 },
   [['Cuece el elote', 15, 'Desgrana y cuece.', true], ['Licúa y calienta', 15, 'Licúa con leche y calienta sin hervir.']])
+
+/** Lo básico que usa cada receta (4 porciones). Va aparte: se revisa en casa y no suma a la compra. */
+const basicos = (ids: string[], cantidades: Record<string, number>) => ids.map(id => [id, cantidades] as const)
+export const RECETA_BASICOS: Record<string, Record<string, number>> = Object.fromEntries([
+  ...basicos(['sopa-de-tortilla', 'chilaquiles-verdes', 'chilaquiles-rojos', 'enchiladas-verdes'], { aceite: 60, sal: 1 }),
+  ...basicos(['tostadas-de-tinga', 'tinga-de-pollo', 'arroz-con-pollo', 'arroz-con-frijoles', 'sopa-de-fideo', 'huevos-a-la-mexicana', 'huevos-rancheros', 'calabacitas-con-queso', 'calabacitas', 'pollo-con-verduras', 'picadillo'], { aceite: 30, sal: 1 }),
+  ...basicos(['enmoladas', 'entomatadas', 'pozole', 'lentejas', 'ensalada-de-nopales', 'caldo-de-res', 'crema-de-elote'], { sal: 1 }),
+  ...basicos(['quesadillas-de-flor', 'hot-cakes-de-avena'], { aceite: 15 }),
+  ...basicos(['tacos-de-pollo', 'ensalada-de-pollo'], { aceite: 15, sal: 1, limon: 2 }),
+  ...basicos(['caldo-tlalpeno', 'caldo-de-pollo'], { sal: 1, limon: 2 }),
+])
 
 /** Orden de las sugerencias en «Planear semana». */
 export const SUGERENCIAS = ['tostadas-de-tinga', 'sopa-de-tortilla', 'chilaquiles-verdes', 'tacos-de-pollo', 'arroz-con-pollo', 'enfrijoladas', 'calabacitas-con-queso', 'caldo-tlalpeno']
@@ -269,6 +297,12 @@ export const NOTAS_MENU: Record<string, string> = {
   'temporada-invierno': 'Caldos y sopas calientes para los días fríos.',
 }
 
+/** Con alergias o dieta, los platillos cambian y la nota ya no puede nombrar ingredientes. */
+export const NOTAS_CON_PREFERENCIAS: Record<string, string> = {
+  'semana-rapida': 'Comparten ingredientes: compras menos.',
+  'semana-economica': 'Usan ingredientes que rinden: gastas menos.',
+}
+
 export const recetaPorId = (id: string) => RECETAS.find(r => r.id === id)
 
 /** Recetas de un menú, ordenadas por día. */
@@ -277,13 +311,18 @@ export const recetasDelMenu = (menuId: string) =>
     .sort((a, b) => a.dia - b.dia)
     .map(mr => ({ dia: mr.dia, receta: recetaPorId(mr.receta_id)! }))
 
+/** Platillos que se nombran en la tarjeta de cada menú, si quedaron en el plan. */
+export const PLATILLOS_MENU: Record<string, string[]> = {
+  'semana-rapida': ['tinga-de-pollo', 'molletes', 'tacos-de-pollo'],
+  'semana-economica': ['arroz-con-frijoles', 'picadillo', 'enfrijoladas'],
+  vegetariana: ['ensalada-de-nopales', 'enfrijoladas', 'lentejas'],
+  'temporada-invierno': ['pozole', 'caldo-de-res', 'crema-de-elote'],
+  'plan-4-dias': ['tinga-de-pollo', 'caldo-de-pollo', 'enchiladas-verdes'],
+  repetir: ['huevos-rancheros', 'enchiladas-verdes', 'molletes'],
+}
+
 /** Plan con huecos: 4 comidas que comparten pollo, jitomate y tortilla. */
-export const PLAN_4_DIAS: { dia: number; receta: string }[] = [
-  { dia: 1, receta: 'tinga-de-pollo' },
-  { dia: 2, receta: 'tostadas-de-tinga' },
-  { dia: 4, receta: 'caldo-de-pollo' },
-  { dia: 5, receta: 'enchiladas-verdes' },
-]
+export const PLAN_4_DIAS = ['tinga-de-pollo', 'tostadas-de-tinga', 'caldo-de-pollo', 'enchiladas-verdes']
 
 /** Semana de 15 comidas (falta el sábado): base para repetir y completar la semana. */
 export const SEMANA_BASE: Record<string, string> = {

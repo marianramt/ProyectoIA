@@ -8,7 +8,7 @@ import { SEMANA, type TiempoComida } from '../entidades'
 import { comidasDelDia, diaDe, ingredientesDe, resumenPlan, type Comidas } from '../estado/semana'
 import calendario from '../assets/calendario.svg'
 
-type Props = { comidas: Comidas | null; tiempos: TiempoComida[]; comprados: string[]; enCasa: string[] }
+type Props = { comidas: Comidas | null; tiempos: TiempoComida[]; comprados: string[]; enCasa: string[]; /** Fechas de la próxima semana planeada. */ proxima?: string; onVerProxima: () => void; onPlanear: () => void }
 
 /** «Crema», «Crema y tomate verde», «Crema, tomate verde y 3 más». */
 const enumerar = (nombres: string[]) => {
@@ -19,24 +19,32 @@ const enumerar = (nombres: string[]) => {
 }
 
 /** Pantallas «10 · Hoy» y «11 · Hoy · móvil»: primero lo de hoy, luego mañana y al final la semana. */
-export function PaginaHoy({ comidas, tiempos, comprados, enCasa }: Props) {
+export function PaginaHoy({ comidas, tiempos, comprados, enCasa, proxima, onVerProxima, onPlanear }: Props) {
   const hoy = diaDe(SEMANA.hoy)
-  const manana = diaDe(SEMANA.hoy + 1)
-  const plan = resumenPlan(comidas, tiempos)
+  /** El domingo, mañana ya es otra semana. */
+  const manana = SEMANA.hoy < 7 ? diaDe(SEMANA.hoy + 1) : undefined
+  const plan = resumenPlan(comidas, tiempos, SEMANA.hoy)
   const titulo = `Hoy, ${hoy.nombre} ${hoy.fecha}`
 
   if (!plan.planeadas)
     return (
       <div className="pantalla pantalla--columna">
         <Encabezado titulo={titulo} detalle="Aún no hay plan." />
-        <EstadoVacio alto icono={calendario} titulo="Planea y aquí verás qué cocinar" descripcion="Elige qué vas a comer esta semana y cada día te decimos qué toca.">
-          <Boton conFlecha href="#/plan-semanal">Planear mi semana</Boton>
-        </EstadoVacio>
+        {proxima ? (
+          <EstadoVacio alto icono={calendario} titulo="Tu próxima semana ya está planeada" descripcion={`Del ${proxima}. Desde el lunes, aquí verás qué toca cocinar cada día.`}>
+            <Boton conFlecha onClick={onVerProxima}>Ver mi plan</Boton>
+            <Boton variante="suave" onClick={onPlanear}>Planear esta semana</Boton>
+          </EstadoVacio>
+        ) : (
+          <EstadoVacio alto icono={calendario} titulo="Planea tu semana y te damos la lista del súper" descripcion="Son 3 pasos: dinos para quién cocinas, elige un menú y revisa. Nosotros sumamos los ingredientes.">
+            <Boton conFlecha onClick={onPlanear}>Planear mi semana</Boton>
+          </EstadoVacio>
+        )}
       </div>
     )
 
   const deHoy = comidasDelDia(comidas, hoy.n, tiempos)
-  const deManana = comidasDelDia(comidas, manana.n, tiempos)
+  const deManana = manana && comidasDelDia(comidas, manana.n, tiempos)
   const puestas = deHoy.flatMap(c => (c.comida ? [c.comida] : []))
   const enCocina = puestas.filter(c => c.receta)
   const detalle = !puestas.length ? 'Elige qué comer.' : enCocina.length > 0 && enCocina.every(c => c.cocinado) ? 'Ya cocinaste todo.' : 'Esto vas a comer.'
@@ -57,12 +65,18 @@ export function PaginaHoy({ comidas, tiempos, comprados, enCasa }: Props) {
         </ul>
         {faltan.size > 0 && <Banner mensaje={`Para hoy te falta comprar: ${enumerar([...faltan.values()])}.`} accion="Ver mi lista" href="#/lista-super" />}
       </section>
-      <section className="seccion" aria-label="Mañana">
-        <EncabezadoSeccion titulo={`Mañana, ${manana.nombre} ${manana.fecha}`} />
-        <ul className="platillos">
-          {deManana.map(c => <li key={c.clave}><TarjetaPlatillo {...c} tamano="compacta" /></li>)}
-        </ul>
-      </section>
+      {manana && deManana ? (
+        <section className="seccion" aria-label="Mañana">
+          <EncabezadoSeccion titulo={`Mañana, ${manana.nombre} ${manana.fecha}`} />
+          <ul className="platillos">
+            {deManana.map(c => <li key={c.clave}><TarjetaPlatillo {...c} tamano="compacta" /></li>)}
+          </ul>
+        </section>
+      ) : proxima ? (
+        <Banner mensaje="Mañana empieza otra semana y ya la tienes planeada." accion="Ver mi plan" onAccion={onVerProxima} />
+      ) : (
+        <Banner mensaje="Mañana empieza otra semana y aún no tiene plan." accion="Planearla" onAccion={onPlanear} />
+      )}
       <section className="seccion" aria-label="Toda la semana">
         <div className="semana-titulo">
           <EncabezadoSeccion titulo="Toda la semana" />

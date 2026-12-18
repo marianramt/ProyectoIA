@@ -7,6 +7,7 @@
 .menu-foto { display: block; position: relative; overflow: hidden; height: 160px; padding: 10px; border-radius: var(--radius-media); background: var(--surface-placeholder); }
 .menu-texto { display: flex; flex: 1; flex-direction: column; gap: var(--gap-2); padding: var(--gap-4-5) var(--gap-4); }
 .menu-titulo { font-size: var(--text-4xl); font-weight: var(--font-weight-light); line-height: var(--leading-titulo); letter-spacing: var(--tracking-titulo); }
+.menu-platillos { font-size: var(--text-base); font-weight: var(--font-weight-semibold); line-height: var(--leading); }
 .menu-nota { font-size: var(--text-base); line-height: var(--leading); color: var(--muted-foreground); }
 .menu-dato { display: inline-flex; align-items: center; gap: var(--gap-1-5); margin-top: auto; padding-top: var(--gap-2); font-size: var(--text-sm); line-height: var(--leading); }
 .menu--propio { align-items: center; justify-content: center; gap: var(--gap-2); min-height: 120px; padding: var(--gap-5); border: 1.5px dashed var(--input); background: none; text-align: center; }

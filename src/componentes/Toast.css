@@ -43,7 +43,8 @@
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: none; }
 }
-/* Móvil: arriba, para no tapar la acción fija inferior */
+/* Móvil: abajo, sin tapar el título ni la acción fija (73 px) */
 @media (max-width: 767px) {
-  .aviso-region { top: var(--gap-4); bottom: auto; left: var(--gap-4); right: var(--gap-4); width: auto; }
+  .aviso-region { bottom: var(--gap-4); left: var(--gap-4); right: var(--gap-4); width: auto; }
+  .sitio:has(.accion-fija, .guiado-acciones--pie) .aviso-region { bottom: calc(73px + var(--gap-3)); }
 }

@@ -6,8 +6,11 @@ import { EstadoVacio } from '../componentes/EstadoVacio'
 import { Icono } from '../componentes/Icono'
 import { BarraResumen } from '../componentes/Semana'
 import { SelectorSemana } from '../componentes/SelectorSemana'
+import { useEsMovil } from '../componentes/useEsMovil'
+import { SEMANA } from '../entidades'
 import { formatoCompra, plural, porSeccion, textosSemana, type Articulo, type EstadoSemana, type SemanaResumida } from '../estado/semana'
 import canasta from '../assets/canasta.svg'
+import chevron from '../assets/chevron-derecha.svg'
 import circulo from '../assets/circulo.svg'
 import check from '../assets/check-circulo.svg'
 import compartir from '../assets/compartir.svg'
@@ -20,6 +23,8 @@ type Props = {
   onSemana: (n: number) => void
   onNueva: () => void
   articulos: Articulo[]
+  /** Aceite, sal y limón: se revisan en casa y no cuentan como artículos. */
+  basicos: Articulo[]
   platillos: number
   personas: number
   comprados: string[]
@@ -36,8 +41,8 @@ type Props = {
 
 /** Pantallas 04, 04d, 05 y 06 (y 08, 08d, 15 y 17 en móvil). */
 export function PaginaLista(p: Props) {
-  const { articulos, platillos, personas, comprados, enCasa, cambio } = p
-  const [marcandoCasa, setMarcandoCasa] = useState(false)
+  const esMovil = useEsMovil()
+  const { articulos, basicos, platillos, personas, comprados, enCasa, cambio } = p
 
   const otras = p.semanas.length > 1
   const selector = <SelectorSemana semanas={p.semanas} activa={p.semana} dato={s => (s.articulos ? plural(s.articulos, 'artículo') : 'sin lista')} onElegir={p.onSemana} onNueva={p.onNueva} />
@@ -49,15 +54,15 @@ export function PaginaLista(p: Props) {
         {otras && selector}
         <EstadoVacio alto icono={canasta} titulo="Tu lista se arma con tu plan" descripcion="Elige qué vas a comer en la semana y sumamos los ingredientes por ti, sin repetidos y por sección del súper.">
           <Boton conFlecha href="#/plan-semanal">Planear mi semana</Boton>
-          {p.semana === 0 && <Boton variante="suave" onClick={p.onRepetir}>Repetir semana pasada</Boton>}
+          {(p.semana === 0 || p.semana === SEMANA.propuesta) && <Boton variante="suave" onClick={p.onRepetir}>Repetir semana pasada</Boton>}
         </EstadoVacio>
       </div>
     )
 
-  const casa = articulos.filter(a => enCasa.includes(a.ingrediente.id))
+  const casa = [...articulos, ...basicos].filter(a => enCasa.includes(a.ingrediente.id))
   const porComprar = articulos.filter(a => !enCasa.includes(a.ingrediente.id))
   const hechos = porComprar.filter(a => comprados.includes(a.ingrediente.id)).length
-  const secciones = porSeccion(porComprar)
+  const secciones = porSeccion([...porComprar, ...basicos.filter(a => !enCasa.includes(a.ingrediente.id))])
   const resumen = casa.length
     ? `${porComprar.length} por comprar · ${casa.length} ya ${casa.length === 1 ? 'lo tienes' : 'los tienes'} en casa`
     : `${plural(articulos.length, 'artículo')} · ${plural(hechos, 'comprado')}`
@@ -70,19 +75,20 @@ export function PaginaLista(p: Props) {
     </Seccion>
   )
   const bloques = secciones.map(({ seccion, articulos: suyos }) => (
-    <Seccion key={seccion.id} marca={String(seccion.orden)} nombre={seccion.nombre} cuenta={plural(suyos.length, 'artículo')}>
+    <Seccion key={seccion.id} marca={String(seccion.orden)} nombre={seccion.nombre} cuenta={seccion.nota ?? plural(suyos.length, 'artículo')}>
       {suyos.map(a => (
         <Fila
           key={a.ingrediente.id}
           articulo={a}
-          detalle={a.origen.join(' · ')}
-          marcado={!marcandoCasa && comprados.includes(a.ingrediente.id)}
-          onPulsar={() => (marcandoCasa ? p.onEnCasa(a) : p.onComprado(a.ingrediente.id))}
+          marcado={comprados.includes(a.ingrediente.id)}
+          onPulsar={() => p.onComprado(a.ingrediente.id)}
+          onYaLoTengo={cambio || comprados.includes(a.ingrediente.id) ? undefined : () => p.onEnCasa(a)}
         />
       ))}
     </Seccion>
   ))
-  const izquierda = secciones.filter(s => s.seccion.orden <= 2).length
+  // Dos columnas parejas: a la izquierda lo fresco y los básicos.
+  const aLaIzquierda = (i: number) => [1, 2, 5].includes(secciones[i].seccion.orden)
 
   return (
     <div className="pantalla pantalla--columna">
@@ -97,7 +103,7 @@ export function PaginaLista(p: Props) {
           <Boton variante="destacado" onClick={p.onActualizar}>Actualizar lista</Boton>
         ) : (
           <>
-            <Boton variante="destacado" onClick={p.onDescargar}>Descargar PDF</Boton>
+            <Boton icono={descargar} onClick={p.onDescargar}>Descargar PDF</Boton>
             <Boton variante="suave" onClick={p.onCompartir}>Compartir lista</Boton>
           </>
         )}
@@ -105,16 +111,20 @@ export function PaginaLista(p: Props) {
       {cambio ? (
         <Banner mensaje={`Tu plan cambió: ${cambio.de} → ${cambio.a}.`} accion="Actualizar lista" onAccion={p.onActualizar} />
       ) : (
-        <div>
-          <Boton variante="fantasma" aria-pressed={marcandoCasa} onClick={() => setMarcandoCasa(v => !v)}>
-            {marcandoCasa ? 'Listo, ya marqué lo que tengo' : '¿Ya tienes algo en casa? Márcalo y no lo compras'}
-          </Boton>
-          {marcandoCasa && <p className="texto-ayuda lista-modo" role="status">Toca lo que ya tienes en casa.</p>}
-        </div>
+        <>
+          <p className="texto-ayuda solo-escritorio">¿Ya tienes algo en casa? Toca «Ya lo tengo» y sale de tu compra.</p>
+          <p className="texto-ayuda solo-movil">¿Ya tienes algo? Toca «Ya lo tengo» y no lo compras.</p>
+        </>
       )}
       <div className="lista-secciones">
-        <div>{bloques.slice(0, izquierda)}{bloqueCasa}</div>
-        <div>{bloques.slice(izquierda)}</div>
+        {esMovil ? (
+          <div>{bloques}{bloqueCasa}</div>
+        ) : (
+          <>
+            <div>{bloques.filter((_, i) => aLaIzquierda(i))}{bloqueCasa}</div>
+            <div>{bloques.filter((_, i) => !aLaIzquierda(i))}</div>
+          </>
+        )}
       </div>
       <div className="accion-fija">
         {cambio ? (
@@ -143,19 +153,28 @@ function Seccion({ marca, nombre, cuenta, children }: { marca: string; nombre: s
   )
 }
 
-/** ItemLista / Fila: toda la fila marca o desmarca. */
-function Fila({ articulo, detalle, marcado, onPulsar }: { articulo: Articulo; detalle: string; marcado: boolean; onPulsar: () => void }) {
+/** ItemLista / Fila: toda la fila marca o desmarca, menos sus dos botones. */
+function Fila({ articulo, detalle, marcado, onPulsar, onYaLoTengo }: { articulo: Articulo; detalle?: string; marcado: boolean; onPulsar: () => void; onYaLoTengo?: () => void }) {
+  const esMovil = useEsMovil()
+  const [abierto, setAbierto] = useState(false)
+  const { ingrediente, origen } = articulo
+  const platillos = origen.join(' · ')
+  // La sal y el aceite van en casi todo: enumerarlos no ayuda.
+  const resumido = origen.length > (esMovil ? 1 : ingrediente.seccion_id === 'basicos' ? 4 : Infinity)
   return (
-    <li>
-      <label className={`item-lista${marcado ? ' is-marcado' : ''}`}>
+    <li className={`item-lista${marcado ? ' is-marcado' : ''}`}>
+      <label className="item-lista-toque">
         <input type="checkbox" checked={marcado} onChange={onPulsar} />
         <span className="item-lista-marca"><Icono src={marcado ? check : circulo} size={20} /></span>
-        <span className="item-lista-datos">
-          <span className="item-lista-nombre">{articulo.ingrediente.nombre}</span>
-          <span>{detalle}</span>
-        </span>
-        <span className="item-lista-cantidad">{formatoCompra(articulo.cantidad, articulo.ingrediente.unidad_base)}</span>
+        <span className="item-lista-nombre">{ingrediente.nombre}</span>
       </label>
+      <span className="item-lista-cantidad">{formatoCompra(articulo.cantidad, ingrediente)}</span>
+      <span className="item-lista-detalle">
+        {detalle ?? (resumido ? (
+          <button type="button" aria-expanded={abierto} onClick={() => setAbierto(v => !v)}>{abierto ? platillos : `Para ${origen.length} platillos`}<Icono src={chevron} size={16} /></button>
+        ) : platillos)}
+      </span>
+      {onYaLoTengo && <button type="button" className="item-lista-tengo" aria-label={`Ya lo tengo: ${ingrediente.nombre}`} onClick={onYaLoTengo}>Ya lo tengo</button>}
     </li>
   )
 }

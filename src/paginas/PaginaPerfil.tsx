@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import iconoCheck from '../assets/check.svg'
 import spinner from '../assets/spinner.svg'
+import { Preferencias } from '../componentes/Preferencias'
 import { SelectorCantidad } from '../componentes/SelectorCantidad'
 import type { Dieta } from '../entidades'
 import './PaginaPerfil.css'
@@ -19,13 +19,6 @@ export type Perfil = {
   personas: number
 }
 
-const ALIMENTOS = ['Gluten', 'Lácteos', 'Huevo', 'Nueces', 'Mariscos']
-const DIETAS: { valor: Dieta; texto: string }[] = [
-  { valor: 'sin-restriccion', texto: 'Sin restricción' },
-  { valor: 'vegetariana', texto: 'Vegetariana' },
-  { valor: 'vegana', texto: 'Vegana' },
-]
-
 type CampoTexto = 'nombre' | 'usuario' | 'correo'
 
 function validar(campo: CampoTexto, valor: string): string | null {
@@ -39,8 +32,7 @@ function validar(campo: CampoTexto, valor: string): string | null {
     if (!/^[a-z0-9._]{3,20}$/i.test(v)) return 'De 3 a 20 caracteres: letras, números, punto o guion bajo.'
   }
   if (campo === 'correo') {
-    if (!v) return 'Escribe tu correo.'
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return 'Revisa el formato, por ejemplo nombre@correo.com.'
+    if (v && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return 'Revisa el formato, por ejemplo nombre@correo.com.'
   }
   return null
 }
@@ -117,9 +109,6 @@ export function PaginaPerfil({ perfil, onGuardar, onCancelar }: Props) {
   const errorDe = (c: CampoTexto) => (tocados[c] ? validar(c, borrador[c]) : null)
   const set = <K extends keyof Perfil>(k: K, v: Perfil[K]) => setBorrador(b => ({ ...b, [k]: v }))
 
-  const alternarAlimento = (a: string) =>
-    set('evita', borrador.evita.includes(a) ? borrador.evita.filter(x => x !== a) : [...borrador.evita, a])
-
   const enviar = (e: React.FormEvent) => {
     e.preventDefault()
     if (guardando) return
@@ -188,7 +177,7 @@ export function PaginaPerfil({ perfil, onGuardar, onCancelar }: Props) {
           />
           <Campo
             id={`${uid}-correo`}
-            etiqueta="Correo electrónico"
+            etiqueta="Correo electrónico (opcional)"
             valor={borrador.correo}
             onCambio={v => set('correo', v)}
             onSalir={() => setTocados(t => ({ ...t, correo: true }))}
@@ -215,43 +204,7 @@ export function PaginaPerfil({ perfil, onGuardar, onCancelar }: Props) {
           <p className="perfil-subtexto">Ajusta las cantidades de cada receta.</p>
         </div>
 
-        <fieldset className="perfil-seccion">
-          <legend className="perfil-pregunta">¿Alguien en casa evita algún alimento?</legend>
-          <p className="perfil-subtexto">Elige todos los que apliquen.</p>
-          <div className="perfil-opciones">
-            {ALIMENTOS.map(a => {
-              const marcado = borrador.evita.includes(a)
-              return (
-                <label key={a} className="opcion">
-                  <input type="checkbox" className="opcion-input" checked={marcado} onChange={() => alternarAlimento(a)} />
-                  <span className="casilla" aria-hidden="true">
-                    {marcado && <img src={iconoCheck} alt="" width={14} height={14} />}
-                  </span>
-                  <span className="opcion-texto">{a}</span>
-                </label>
-              )
-            })}
-          </div>
-        </fieldset>
-
-        <fieldset className="perfil-seccion">
-          <legend className="perfil-pregunta">¿Siguen alguna dieta?</legend>
-          <div className="perfil-opciones">
-            {DIETAS.map(d => (
-              <label key={d.valor} className="opcion">
-                <input
-                  type="radio"
-                  name={`${uid}-dieta`}
-                  className="opcion-input"
-                  checked={borrador.dieta === d.valor}
-                  onChange={() => set('dieta', d.valor)}
-                />
-                <span className="radio" aria-hidden="true" />
-                <span className="opcion-texto">{d.texto}</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        <Preferencias evita={borrador.evita} dieta={borrador.dieta} onCambio={p => setBorrador(b => ({ ...b, ...p }))} />
 
         <Campo
           id={`${uid}-nogusta`}

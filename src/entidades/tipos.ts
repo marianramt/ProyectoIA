@@ -18,7 +18,7 @@ export type Alergeno = 'gluten' | 'lacteos' | 'huevo' | 'nueces' | 'mariscos'
 export type Dificultad = 'facil' | 'media' | 'dificil'
 export type TiempoComida = 'desayuno' | 'comida' | 'cena'
 /** `g` y `ml` se suman; el resto son presentaciones del súper y se redondean hacia arriba. */
-export type Unidad = 'g' | 'ml' | 'pieza' | 'manojo' | 'paquete' | 'lata' | 'bolsa'
+export type Unidad = 'g' | 'ml' | 'pieza' | 'manojo' | 'paquete' | 'lata' | 'bolsa' | 'envase' | 'al_gusto'
 
 /* ---------- Entidades ---------- */
 
@@ -58,6 +58,8 @@ export type SeccionSuper = {
   id: Id
   nombre: string
   orden: number
+  /** Reemplaza la cuenta de artículos: lo que casi siempre hay en casa no suma a la compra. */
+  nota?: string
 }
 
 export type Ingrediente = {
@@ -66,6 +68,8 @@ export type Ingrediente = {
   seccion_id: Id
   unidad_base: Unidad
   alergenos: Alergeno[]
+  /** Contenido de cada paquete, lata, bolsa o envase, como se vende en el súper. */
+  contenido?: { cantidad: number; unidad: 'g' | 'ml' }
 }
 
 export type RecetaIngrediente = {

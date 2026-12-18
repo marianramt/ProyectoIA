@@ -73,7 +73,7 @@ button.platillo { border: 0; font: inherit; letter-spacing: var(--tracking); tex
 .platillo-mas { display: inline-flex; }
 
 /* Tablero: una columna por día, filas alineadas */
-.tablero { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--gap-2); margin: 0; padding: 0; list-style: none; }
+.tablero { display: grid; grid-template-columns: repeat(var(--dias), minmax(0, 1fr)); gap: var(--gap-2); max-width: calc(var(--dias) * 280px); margin: 0 auto; padding: 0; list-style: none; }
 .tablero-dia { display: grid; grid-template-rows: subgrid; grid-row: span 2; min-width: 0; padding: var(--gap-1-5); border: 1.5px solid transparent; border-radius: var(--radius-4xl); background: var(--muted); }
 .tablero-dia.is-hoy { border-color: var(--primary); background: var(--secondary); }
 .tablero-dia h3 { display: flex; align-items: baseline; justify-content: space-between; gap: var(--gap-1); margin: 0; padding: var(--gap-2) var(--gap-2) 0; font-size: var(--text-xl); font-weight: var(--font-weight-light); line-height: var(--leading-xl); letter-spacing: var(--tracking-xl); white-space: nowrap; }
@@ -84,7 +84,7 @@ button.platillo { border: 0; font: inherit; letter-spacing: var(--tracking); tex
 .semana-titulo { display: flex; flex-direction: column; gap: var(--gap-1); }
 
 @container (max-width: 1099px) {
-  .tablero { grid-template-columns: repeat(7, 164px); overflow-x: auto; scroll-snap-type: x proximity; padding: 3px; margin: -3px; }
+  .tablero { grid-template-columns: repeat(var(--dias), 164px); max-width: none; overflow-x: auto; scroll-snap-type: x proximity; padding: 3px; margin: -3px; }
   .tablero-dia { scroll-snap-align: start; }
   .platillo--compacta .platillo-foto { width: 56px; height: 88px; }
   .platillo--compacta .platillo-contenido { padding: var(--gap-2) var(--gap-3); }
@@ -101,6 +101,20 @@ button.platillo { border: 0; font: inherit; letter-spacing: var(--tracking); tex
   .platillo--vacio.platillo--compacta { min-height: 72px; }
   .tablero { margin-right: calc(var(--gap-4) * -1); }
 }
+
+/* Semana en móvil: un día debajo del otro, uno abierto a la vez */
+.dias { display: flex; flex-direction: column; gap: var(--gap-2); margin: 0; padding: 0; list-style: none; }
+.dia { padding: var(--gap-1-5); border: 1.5px solid transparent; border-radius: var(--radius-4xl); background: var(--muted); }
+.dia.is-hoy { border-color: var(--primary); background: var(--secondary); }
+.dia h3 { margin: 0; font-weight: var(--font-weight-light); }
+.dia button[aria-expanded] { display: flex; align-items: center; justify-content: space-between; gap: var(--gap-3); width: 100%; min-height: 44px; padding: var(--gap-1-5) var(--gap-3); border: 0; border-radius: var(--radius-media); background: none; font: inherit; font-size: var(--text-xl); line-height: var(--leading-xl); letter-spacing: var(--tracking-xl); text-align: left; color: var(--foreground); cursor: pointer; }
+.dia button[aria-expanded]:focus-visible { outline: 2px solid var(--ring); }
+.dia-texto { display: flex; flex-direction: column; gap: var(--gap-1); min-width: 0; }
+.dia-texto small { margin-left: var(--gap-2); font-size: var(--text-sm); font-weight: var(--font-weight-semibold); letter-spacing: var(--tracking); }
+.dia-resumen { font-size: var(--text-base); font-weight: var(--font-weight-normal); line-height: var(--leading); letter-spacing: var(--tracking); color: var(--muted-foreground); }
+.dia h3 .icono { transform: rotate(90deg); transition: transform var(--duration-state) var(--ease-out); }
+.dia [aria-expanded='true'] .icono { transform: rotate(-90deg); }
+.dia > ul { display: flex; flex-direction: column; gap: var(--gap-1-5); margin: var(--gap-1) 0 0; padding: 0; list-style: none; }
 
 /* Hoy · Mañana · Semana: más aire entre secciones que dentro de ellas */
 .pantalla-hoy { gap: var(--gap-10); }

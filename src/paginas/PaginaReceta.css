@@ -11,6 +11,8 @@
 .receta-ingredientes .linea-dato-secundario { color: var(--muted-foreground); }
 .receta-ingredientes .linea-dato:last-child, .receta-ingredientes .linea-dato:nth-last-child(2):nth-child(odd) { border-bottom-color: transparent; }
 
+.receta-basicos { margin-top: calc(var(--gap-3) * -1); }
+
 .pasos-receta .boton { margin-top: var(--gap-4); }
 .pasos-receta { margin: 0; padding: var(--gap-1) var(--gap-5); border-radius: var(--radius-4xl); background: var(--muted); list-style: none; }
 .pasos-receta > li { display: flex; gap: var(--gap-4); padding: 18.5px; border: 1.5px solid transparent; border-radius: var(--radius-4xl); }
