@@ -37,7 +37,7 @@ export function PaginaLista(p: Props) {
   if (!articulos.length)
     return (
       <div className="pantalla pantalla--columna">
-        <Encabezado etiqueta="Paso 2 de 3 · Compra" titulo="Lista del súper" detalle="Aún está vacía." />
+        <Encabezado titulo="Lista del súper" detalle="Aún está vacía." />
         <EstadoVacio alto icono={canasta} titulo="Tu lista se arma con tu plan" descripcion="Elige qué vas a comer esta semana y sumamos los ingredientes por ti, sin repetidos y por sección del súper.">
           <Boton conFlecha href="#/plan-semanal">Planear mi semana</Boton>
           <Boton variante="suave" onClick={p.onRepetir}>Repetir semana pasada</Boton>
@@ -78,7 +78,6 @@ export function PaginaLista(p: Props) {
   return (
     <div className="pantalla pantalla--columna">
       <Encabezado
-        etiqueta="Paso 2 de 3 · Compra"
         titulo="Lista del súper"
         detalle={cambio ? 'Actualízala.' : casa.length ? `${porComprar.length} por comprar.` : `${plural(articulos.length, 'artículo')}.`}
         detalleMovil={cambio ? 'Tu plan cambió. Actualízala.' : resumen}

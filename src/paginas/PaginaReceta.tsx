@@ -67,7 +67,7 @@ export function PaginaReceta({ receta, porciones, migas, momento, tieneTodo, gua
       <div className="columna">
         <Encabezado
           migas={migas}
-          etiqueta={momento ? 'Paso 3 de 3 · Cocina' : 'Recetas'}
+          etiqueta={momento ? undefined : 'Recetas'}
           titulo={receta.nombre}
           detalle={momento ? `${momento.corto}.` : 'Ingredientes y pasos.'}
           detalleMovil={`${momento ? `${momento.corto} · ` : ''}${receta.tiempo_total_min} min`}

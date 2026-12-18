@@ -12,10 +12,12 @@ type Props = {
   comida?: Comida
   /** Grande: hoy · Compacta: mañana · Mini: tablero de la semana. */
   tamano?: 'grande' | 'compacta' | 'mini'
+  /** Al planear, tocar un platillo abre sus opciones en lugar de la receta. */
+  onTocar?: (clave: string) => void
 }
 
 /** PlatilloPlan / Tarjeta: una comida del plan con su foto. Si falta, invita a elegirla. */
-export function TarjetaPlatillo({ clave, tiempo, comida, tamano = 'grande' }: Props) {
+export function TarjetaPlatillo({ clave, tiempo, comida, tamano = 'grande', onTocar }: Props) {
   const receta = comida?.receta ? recetaPorId(comida.receta) : undefined
   const { dia } = partes(clave)
   const clases = `platillo platillo--${tamano}`
@@ -46,5 +48,11 @@ export function TarjetaPlatillo({ clave, tiempo, comida, tamano = 'grande' }: Pr
       </span>
     </>
   )
+  if (onTocar)
+    return receta ? (
+      <button type="button" className={clases} onClick={() => onTocar(clave)}>{contenido}</button>
+    ) : (
+      <a className={clases} href={`#/plan-semanal/elegir/${dia}/${tiempo}`}>{contenido}</a>
+    )
   return receta ? <a className={clases} href={`#/inicio/receta/${clave}`}>{contenido}</a> : <div className={clases}>{contenido}</div>
 }

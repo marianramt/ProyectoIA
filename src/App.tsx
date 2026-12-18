@@ -3,12 +3,10 @@ import { NavegacionPrincipal, type NavDestino } from './componentes/NavegacionPr
 import { PieDePagina } from './componentes/PieDePagina'
 import { Toast, type Aviso } from './componentes/Toast'
 import { PaginaPerfil, type Perfil } from './paginas/PaginaPerfil'
-import { PaginaPrimeraVez } from './paginas/PaginaPrimeraVez'
-import { PaginaVistaPreviaMenu } from './paginas/PaginaVistaPreviaMenu'
-import { PaginaEmpezar } from './paginas/PaginaEmpezar'
-import { PaginaPlanear } from './paginas/PaginaPlanear'
-import { PaginaElegir, type Eleccion } from './paginas/PaginaElegir'
-import { PaginaCambiar } from './paginas/PaginaCambiar'
+import { PaginaPasoCasa } from './paginas/PaginaPasoCasa'
+import { PaginaPasoMenu } from './paginas/PaginaPasoMenu'
+import { PaginaSemana } from './paginas/PaginaSemana'
+import { PaginaElegir } from './paginas/PaginaElegir'
 import { PaginaLista } from './paginas/PaginaLista'
 import { PaginaPdf } from './paginas/PaginaPdf'
 import { PaginaHoy } from './paginas/PaginaHoy'
@@ -18,8 +16,8 @@ import { PaginaColecciones } from './paginas/PaginaColecciones'
 import { PaginaCierre } from './paginas/PaginaCierre'
 import { CAMBIOS_SUGERIDOS, MENUS_PREARMADOS, PLAN_4_DIAS, SEMANA, TIEMPOS, recetaPorId, type MenuPrearmado, type Receta, type TiempoComida } from './entidades'
 import {
-  CLAVES, calcularLista, cargarSemana, clave, comidasBase, comidasDeMenu, completarSemana, conArticulo, diaDe, formatoCompra, guardarSemana,
-  huecoParaReceta, ingredientesDe, partes, plural, porSeccion, recetasAptas, resumenPlan, textoTiempo, yaLoTienes, type Comidas, type EstadoSemana,
+  calcularLista, cargarSemana, clave, comidasBase, conArticulo, diaDe, esPara, formatoCompra, guardarSemana, ingredientesDe, llenar, partes, plural,
+  porSeccion, recetasAptas, resumenPlan, semanaDeMenu, siguienteHueco, textoTiempo, yaLoTienes, type Comidas, type EstadoSemana,
 } from './estado/semana'
 import { crearPdf, type LineaPdf } from './estado/pdf'
 import inicio from './assets/inicio.svg'
@@ -60,7 +58,6 @@ const cargarPerfil = (): Perfil => {
 
 const iniciales = (nombre: string) => nombre.trim().charAt(0).toUpperCase() || '?'
 const navegar = (id: string) => { window.location.hash = `/${id}` }
-const hrefMenu = (m: MenuPrearmado) => `#/plan-semanal/menu/${m.id}`
 const hrefReceta = (r: Receta) => `#/recetas/${r.slug}`
 const esTiempo = (t: string | undefined): t is TiempoComida => TIEMPOS.some(x => x.id === t)
 const esDia = (n: number) => Number.isInteger(n) && n >= 1 && n <= 7
@@ -102,7 +99,7 @@ export default function App() {
     avisar({ titulo, mensaje, accion: { texto: 'Deshacer', alPulsar: () => { setSemana(antes); cerrarAviso() } } })
   }
 
-  const { personas, comidas, guardadas } = semana
+  const { personas, tiempos, comidas, guardadas } = semana
   const aptas = useMemo(() => recetasAptas(perfil), [perfil])
   const lista = useMemo(() => calcularLista(comidas, personas), [comidas, personas])
   /** Si el plan cambió después de comprar, la lista sigue siendo la anterior hasta «Actualizar lista». */
@@ -112,87 +109,110 @@ export default function App() {
 
   const planNuevo = (nuevas: Comidas): Partial<EstadoSemana> => ({ comidas: nuevas, recurrente: true, comprados: [], enCasa: [], comidasDeLista: null, ultimoCambio: null })
 
-  const empezarDeCero = () => {
-    if (resumenPlan(comidas).planeadas) aplicar(planNuevo({}), 'Empezaste de cero', 'Quitamos los platillos de esta semana.')
-    else setSemana({ ...semana, ...planNuevo({}) })
-    navegar('plan-semanal/planear')
+  /** Paso 2 → 3. Solo avisa (y deja deshacer) si había un plan que se reemplaza. */
+  const estrenar = (nuevas: Comidas, titulo: string) => {
+    if (resumenPlan(comidas).planeadas) aplicar(planNuevo(nuevas), titulo, 'Reemplazó el plan que tenías.')
+    else setSemana({ ...semana, ...planNuevo(nuevas) })
   }
   const usarMenu = (m: MenuPrearmado) => {
-    const nuevas = comidasDeMenu(m.id)
-    aplicar(planNuevo(nuevas), `${m.nombre} en tu plan`, `${Object.keys(nuevas).length} comidas listas. Solo falta el sábado.`)
-    navegar('plan-semanal/planear')
+    estrenar(semanaDeMenu(m, tiempos, aptas), `${m.nombre} en tu plan`)
+    navegar('plan-semanal/revisar')
   }
   const usarPlan4Dias = () => {
-    aplicar(planNuevo(Object.fromEntries(PLAN_4_DIAS.map(p => [clave(p.dia, 'comida'), { receta: p.receta }]))), 'Plan en tu semana', 'Revisa los días y completa lo que falta.')
-    navegar('plan-semanal/planear')
+    estrenar(Object.fromEntries(PLAN_4_DIAS.map(p => [clave(p.dia, 'comida'), { receta: p.receta }])), 'Plan de 4 días listo')
+    navegar('plan-semanal/revisar')
   }
   const repetirSemana = () => {
-    const nuevas = comidasBase()
-    CAMBIOS_SUGERIDOS.forEach(c => { nuevas[c.clave] = { receta: c.receta } })
-    aplicar(planNuevo(nuevas), 'Repetiste tu semana', `${Object.keys(nuevas).length} comidas, con 2 cambios. Solo falta el sábado.`)
-    navegar('plan-semanal/planear')
+    const nuevas = comidasBase(tiempos)
+    CAMBIOS_SUGERIDOS.forEach(c => { if (nuevas[c.clave]) nuevas[c.clave] = { receta: c.receta } })
+    estrenar(nuevas, 'Repetiste tu semana pasada')
+    navegar('plan-semanal/revisar')
+  }
+  /** Platillo por platillo: empieza por la comida del lunes y avanza sola. */
+  const rutaSeguir = (c: string) => `plan-semanal/elegir/${c.replace('-', '/')}/seguir`
+  const elegirYo = () => {
+    estrenar({}, 'Empezaste de cero')
+    navegar(rutaSeguir(siguienteHueco({}, tiempos)!))
   }
   /** Desde el cierre: la semana que acaba de cocinar, sin marcas de cocinado. */
   const repetirEstaSemana = () => {
     const nuevas: Comidas = Object.fromEntries(Object.entries(comidas ?? {}).map(([k, c]) => [k, { ...c, cocinado: undefined }]))
     aplicar(planNuevo(nuevas), 'Repetiste tu semana', `${plural(Object.keys(nuevas).length, 'comida')}, igual que esta semana.`)
-    navegar('plan-semanal/planear')
+    navegar('plan-semanal/revisar')
   }
   const completar = () => {
-    const nuevas = completarSemana(comidas)
+    const nuevas = llenar(comidas, tiempos, aptas)
     const sumadas = Object.keys(nuevas).length - Object.keys(comidas ?? {}).length
-    aplicar({ comidas: nuevas }, 'Semana completada', `Sumamos ${plural(sumadas, 'platillo')} que comparten ingredientes.`)
-  }
-  const comerFuera = () => {
-    const faltan = CLAVES.filter(c => !comidas?.[c])
-    aplicar({ comidas: { ...comidas, ...Object.fromEntries(faltan.map(c => [c, { receta: null }])) } }, 'Tu semana está lista', `Marcamos ${plural(faltan.length, 'comida')} fuera de casa.`)
+    aplicar({ comidas: nuevas, recurrente: true }, 'Semana completada', `Sumamos ${plural(sumadas, 'platillo')} que comparten ingredientes.`)
   }
 
-  const agregar = (c: string, { receta, porciones, doble }: Eleccion) => {
-    const { dia, tiempo } = partes(c)
-    const nuevas: Comidas = { ...comidas, [c]: { receta: receta.id, ...(porciones !== personas && { porciones }), ...(doble && { doble }) } }
-    if (doble && dia < 7) nuevas[clave(dia + 1, 'comida')] = { receta: receta.id, sobras: true }
-    const suma = calcularLista(nuevas, personas).length - lista.length
-    const d = diaDe(dia)
-    aplicar(
-      { comidas: nuevas, recurrente: true },
-      `${receta.nombre} en tu plan`,
-      `${capital(d.nombre)} ${d.fecha} · ${textoTiempo(tiempo)}${suma > 0 ? ` · +${plural(suma, 'artículo')} a tu lista` : ''}`,
-    )
-    navegar('plan-semanal/planear')
+  /** Si un platillo era doble, libera la comida del día siguiente que usaba sus sobras. */
+  const sinSobras = (c: string, plan: Comidas): Comidas => {
+    const { dia } = partes(c)
+    const sig = clave(dia + 1, 'comida')
+    if (!plan[c]?.doble || !plan[sig]?.sobras) return plan
+    const { [sig]: _, ...resto } = plan
+    const propuesta = llenar(resto, ['comida'], aptas)[sig]
+    return propuesta ? { ...resto, [sig]: propuesta } : resto
   }
-  const agregarDondeQuepa = (receta: Receta) => {
-    const h = huecoParaReceta(comidas)
-    if (!h.libre) {
-      avisar({ titulo: 'Tu semana ya está completa', mensaje: 'Cambia un platillo para hacerle lugar.', accion: { texto: 'Ver mi semana', alPulsar: () => { cerrarAviso(); navegar('plan-semanal/planear') } } })
+  const fijarPorciones = (c: string, n: number) => {
+    if (comidas) setSemana({ ...semana, comidas: { ...comidas, [c]: { ...comidas[c], porciones: n === personas ? undefined : n } } })
+  }
+  const fijarDoble = (c: string, si: boolean) => {
+    if (!comidas) return
+    const base = sinSobras(c, comidas)
+    const nuevas: Comidas = { ...base, [c]: { ...comidas[c], doble: si || undefined } }
+    if (si) nuevas[clave(partes(c).dia + 1, 'comida')] = { receta: comidas[c].receta, sobras: true }
+    setSemana({ ...semana, comidas: nuevas })
+  }
+  const comerFuera = (c: string) => {
+    if (!comidas) return
+    const { dia, tiempo } = partes(c)
+    aplicar({ comidas: { ...sinSobras(c, comidas), [c]: { receta: null } } }, `${capital(conArticulo(tiempo))} del ${diaDe(dia).nombre}: fuera de casa`, 'Quitamos sus ingredientes de tu lista.')
+  }
+
+  /** De dónde venía al elegir un platillo, para regresar ahí. */
+  const regreso = ['plan-semanal/revisar', 'inicio'].includes(rutaAnterior) ? rutaAnterior : 'plan-semanal'
+  const compraHecha = semana.comprados.length > 0
+
+  const elegirPlatillo = (c: string, receta: Receta, seguir: boolean) => {
+    const anterior = comidas?.[c]?.receta ? recetaPorId(comidas[c].receta!) : undefined
+    const { dia, tiempo } = partes(c)
+    const nuevas: Comidas = { ...sinSobras(c, comidas ?? {}), [c]: { receta: receta.id } }
+    const cuando = `${capital(diaDe(dia).nombre)} ${diaDe(dia).fecha} · ${textoTiempo(tiempo)}`
+    // S1-01-02: después de comprar, la lista avisa que el plan cambió.
+    if (anterior && compraHecha) {
+      aplicar({ comidas: nuevas, comidasDeLista: semana.comidasDeLista ?? comidas, ultimoCambio: { de: anterior.nombre, a: receta.nombre } }, `Cambiaste ${anterior.nombre} por ${receta.nombre}`, `${cuando}. Tu lista quedó desactualizada.`)
+      navegar('lista-super')
       return
     }
-    agregar(clave(h.dia, h.tiempo), { receta, porciones: personas, doble: false })
+    // Platillo por platillo, la barra de avance ya confirma cada elección.
+    if (seguir) setSemana({ ...semana, comidas: nuevas, recurrente: true })
+    else aplicar({ comidas: nuevas, recurrente: true }, anterior ? `Cambiaste ${anterior.nombre} por ${receta.nombre}` : `${receta.nombre} en tu plan`, cuando)
+    const sig = seguir ? siguienteHueco(nuevas, tiempos) : undefined
+    navegar(sig ? rutaSeguir(sig) : seguir ? 'plan-semanal/revisar' : regreso)
+  }
+  const agregarDondeQuepa = (receta: Receta) => {
+    const propios = tiempos.filter(t => esPara(receta, t))
+    const c = siguienteHueco(comidas, propios.length ? propios : tiempos)
+    if (!c) {
+      avisar({ titulo: 'Tu semana ya está completa', mensaje: 'Cambia un platillo para hacerle lugar.', accion: { texto: 'Ver mi semana', alPulsar: () => { cerrarAviso(); navegar('plan-semanal') } } })
+      return
+    }
+    elegirPlatillo(c, receta, false)
   }
   const planearColeccion = (nombre: string, suyas: Receta[]) => {
     const nuevas: Comidas = { ...comidas }
     let sumadas = 0
     for (const r of suyas) {
-      const h = huecoParaReceta(nuevas)
-      if (!h.libre) break
-      nuevas[clave(h.dia, h.tiempo)] = { receta: r.id }
+      const c = siguienteHueco(nuevas, tiempos)
+      if (!c) break
+      nuevas[c] = { receta: r.id }
       sumadas++
     }
     if (sumadas) aplicar({ comidas: nuevas, recurrente: true }, `${nombre} en tu plan`, `Sumamos ${plural(sumadas, 'receta')} a tu semana.`)
     else avisar({ titulo: `${nombre} ya está en tu plan` })
-    navegar('plan-semanal/planear')
-  }
-
-  const cambiarPlatillo = (c: string, nueva: Receta) => {
-    if (!comidas) return
-    const anterior = recetaPorId(comidas[c].receta!)!
-    const { dia, tiempo } = partes(c)
-    aplicar(
-      { comidas: { ...comidas, [c]: { receta: nueva.id } }, comidasDeLista: semana.comidasDeLista ?? comidas, ultimoCambio: { de: anterior.nombre, a: nueva.nombre } },
-      `Cambiaste ${anterior.nombre} por ${nueva.nombre}`,
-      `${capital(diaDe(dia).nombre)} ${diaDe(dia).fecha} · ${textoTiempo(tiempo)}. Tu lista quedó desactualizada.`,
-    )
-    navegar('lista-super')
+    navegar('plan-semanal')
   }
 
   const cambiarPersonas = (n: number) => {
@@ -286,33 +306,32 @@ export default function App() {
 
   const planSemanalRuta = () => {
     const [, sub, a, b, c] = tramos
-    const inicioPlan = { menus: MENUS_PREARMADOS, hrefMenu, onEmpezarDeCero: empezarDeCero, onUsarMenu: usarMenu, onUsarPlan4Dias: usarPlan4Dias }
-    const menu = sub === 'menu' ? MENUS_PREARMADOS.find(m => m.id === a) : undefined
-    if (menu) return <PaginaVistaPreviaMenu key={menu.id} menu={menu} menus={MENUS_PREARMADOS} personas={personas} onPersonas={n => setSemana({ ...semana, personas: n })} hrefMenu={hrefMenu} hrefPlanSemanal="#/plan-semanal" onEmpezarDeCero={empezarDeCero} onUsarMenu={usarMenu} />
-    if (sub === 'elegir' && esDia(Number(a)) && esTiempo(b))
-      return <PaginaElegir key={ruta} dia={Number(a)} tiempo={b} recetaInicial={c} comidas={comidas} personas={personas} lista={lista} recetas={aptas} onAgregar={e => agregar(clave(Number(a), b), e)} />
-    if (sub === 'cambiar' && comidas && esDia(Number(a)) && esTiempo(b))
-      return <PaginaCambiar dia={Number(a)} tiempo={b} comidas={comidas} personas={personas} lista={listaVisible} recetas={aptas} onMover={(d, t) => navegar(`plan-semanal/cambiar/${d}/${t}`)} onCambiar={cambiarPlatillo} />
     if (sub === 'cierre' && resumenPlan(comidas).enCasa)
-      return <PaginaCierre comidas={comidas!} personas={personas} onPersonas={cambiarPersonas} onRepetir={repetirEstaSemana} onArmar={() => { aplicar({ ...planNuevo({}), comidas: null }, 'Semana cerrada', 'Elige cómo armar la siguiente.'); navegar('plan-semanal/empezar') }} />
-    if (sub === 'empezar' || (!comidas && semana.recurrente && !sub))
-      return <PaginaEmpezar {...inicioPlan} personas={personas} onPersonas={n => setSemana({ ...semana, personas: n })} onRepetir={repetirSemana} />
-    if (sub === 'planear' || comidas)
+      return <PaginaCierre comidas={comidas!} personas={personas} onPersonas={cambiarPersonas} onRepetir={repetirEstaSemana} onArmar={() => { aplicar({ ...planNuevo({}), comidas: null }, 'Semana cerrada', 'Vamos con la siguiente.'); navegar('plan-semanal/empezar') }} />
+    if ((sub === 'elegir' || sub === 'cambiar') && esDia(Number(a)) && esTiempo(b)) {
+      const plan = resumenPlan(comidas, tiempos)
       return (
-        <PaginaPlanear
-          // Al cambiar el plan se vuelve a proponer el siguiente hueco.
-          key={Object.keys(comidas ?? {}).length}
+        <PaginaElegir
+          key={ruta}
+          dia={Number(a)}
+          tiempo={b}
           comidas={comidas}
           personas={personas}
-          lista={lista}
+          lista={compraHecha ? listaVisible : lista}
           recetas={aptas}
-          onPersonas={cambiarPersonas}
-          onCompletar={completar}
-          onComerFuera={comerFuera}
-          hrefElegir={(d, t, r) => `#/plan-semanal/elegir/${d}/${t}${r ? `/${r.id}` : ''}`}
+          compraHecha={compraHecha}
+          avance={c === 'seguir' ? { hechas: plan.planeadas, total: plan.total } : undefined}
+          onElegir={r => elegirPlatillo(clave(Number(a), b), r, c === 'seguir')}
+          onCompletar={() => { completar(); navegar('plan-semanal/revisar') }}
+          hrefVolver={`#/${c === 'seguir' ? 'plan-semanal/revisar' : regreso}`}
         />
       )
-    return <PaginaPrimeraVez {...inicioPlan} nombre={perfil.nombre} />
+    }
+    if (sub === 'menu')
+      return <PaginaPasoMenu menus={MENUS_PREARMADOS} recurrente={semana.recurrente} onUsarMenu={usarMenu} onRepetir={repetirSemana} onPlan4Dias={usarPlan4Dias} onElegirYo={elegirYo} />
+    if (comidas && sub !== 'empezar')
+      return <PaginaSemana comidas={comidas} tiempos={tiempos} personas={personas} articulos={lista.length} revisando={sub === 'revisar'} onCompletar={completar} onPorciones={fijarPorciones} onDoble={fijarDoble} onFuera={comerFuera} />
+    return <PaginaPasoCasa nombre={semana.recurrente ? undefined : perfil.nombre} personas={personas} tiempos={tiempos} onPersonas={n => setSemana({ ...semana, personas: n })} onTiempos={t => setSemana({ ...semana, tiempos: t })} />
   }
 
   const contenido = () => {
@@ -364,11 +383,11 @@ export default function App() {
             cocinada={!!comida.cocinado}
             onGuardar={() => guardarReceta(receta)}
             onTerminar={() => aplicar({ comidas: { ...comidas, [c]: { ...comida, cocinado: true } } }, '¡Buen provecho!', `Marcamos ${receta.nombre} como cocinado.`)}
-            hrefCambiar={`#/plan-semanal/cambiar/${dia}/${tiempo}`}
+            hrefCambiar={`#/plan-semanal/elegir/${dia}/${tiempo}`}
           />
         )
       }
-      return <PaginaHoy comidas={comidas} comprados={semana.comprados} enCasa={semana.enCasa} />
+      return <PaginaHoy comidas={comidas} tiempos={tiempos} comprados={semana.comprados} enCasa={semana.enCasa} />
     }
 
     if (seccion === 'recetas') {

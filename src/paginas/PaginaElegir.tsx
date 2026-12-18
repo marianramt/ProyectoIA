@@ -1,81 +1,63 @@
-import { useState } from 'react'
 import { Boton } from '../componentes/Boton'
-import { Encabezado } from '../componentes/Encabezado'
 import { ExploradorRecetas } from '../componentes/ExploradorRecetas'
-import { GrupoLineas, Panel } from '../componentes/Panel'
-import { SelectorCantidad } from '../componentes/SelectorCantidad'
-import { useEsMovil } from '../componentes/useEsMovil'
-import { SUGERENCIAS, recetaPorId, type Receta, type TiempoComida } from '../entidades'
-import { clave, diaDe, impactoEnLista, plural, textoTiempo, type Articulo, type Comidas } from '../estado/semana'
-import './PaginaElegir.css'
-
-export type Eleccion = { receta: Receta; porciones: number; doble: boolean }
+import { Progreso } from '../componentes/Semana'
+import { PRINCIPALES, recetaPorId, type Receta, type TiempoComida } from '../entidades'
+import { clave, conArticulo, diaDe, esPara, ingredientesDe, textoTiempo, type Articulo, type Comidas } from '../estado/semana'
 
 type Props = {
   dia: number
   tiempo: TiempoComida
-  recetaInicial?: string
   comidas: Comidas | null
   personas: number
   lista: Articulo[]
   recetas: Receta[]
-  onAgregar: (e: Eleccion) => void
+  /** Ya hizo la compra: primero lo que no pide volver al súper (S1-01-02). */
+  compraHecha: boolean
+  /** Eligiendo platillo por platillo: cuántos lleva. */
+  avance?: { hechas: number; total: number }
+  onElegir: (r: Receta) => void
+  onCompletar: () => void
+  hrefVolver: string
 }
 
-/** Pantallas «03 · Elegir platillo», «03v · lunes» y sus versiones móviles. */
-export function PaginaElegir({ dia, tiempo, recetaInicial, comidas, personas, lista, recetas, onAgregar }: Props) {
-  const esMovil = useEsMovil()
-  const [elegida, setElegida] = useState(() => recetas.find(r => r.id === recetaInicial) ?? recetas.find(r => r.id === SUGERENCIAS[0]) ?? recetas[0])
-  const [porciones, setPorciones] = useState(personas)
-  const [doble, setDoble] = useState(false)
+/** Elegir o cambiar un platillo: se toca una receta y listo. */
+export function PaginaElegir({ dia, tiempo, comidas, personas, lista, recetas, compraHecha, avance, onElegir, onCompletar, hrefVolver }: Props) {
   const d = diaDe(dia)
-  const titulo = `${textoTiempo(tiempo)} del ${d.nombre}`
-  const siguiente = dia < 7 ? diaDe(dia + 1) : null
-  const ocupada = siguiente && comidas?.[clave(siguiente.n, 'comida')]?.receta
-  const conLista = lista.length > 0
+  const actual = comidas?.[clave(dia, tiempo)]?.receta ? recetaPorId(comidas[clave(dia, tiempo)].receta!) : undefined
+  const enPlan = new Set(Object.values(comidas ?? {}).map(c => c.receta))
+  const faltantes = (r: Receta) => ingredientesDe(r.id).filter(i => !lista.some(a => a.ingrediente.id === i.ingrediente_id)).length
+  const nuevas = recetas.filter(r => r.id !== actual?.id && esPara(r, tiempo)).sort((a, b) => Number(enPlan.has(a.id)) - Number(enPlan.has(b.id)) || faltantes(a) - faltantes(b))
+  const sinCompra = nuevas.filter(r => !faltantes(r))
+  const conLoComprado = compraHecha && sinCompra.length > 0
+  const sugeridas = (conLoComprado ? sinCompra : nuevas).slice(0, 4)
 
-  const panel = () => {
-    const { enLista, nuevos } = impactoEnLista(elegida.id, porciones, lista, doble)
-    return (
-      <Panel
-        etiqueta="Platillo para tu semana"
-        titulo={elegida.nombre}
-        datos={`${d.nombre[0].toUpperCase()}${d.nombre.slice(1)} ${d.fecha} · ${textoTiempo(tiempo)}`}
-        acciones={<Boton variante="destacado" onClick={() => onAgregar({ receta: elegida, porciones, doble })}>Agregar al plan</Boton>}
-      >
-        <SelectorCantidad etiqueta="Porciones" valor={porciones} onCambio={setPorciones} />
-        <p className="panel-ayuda">Solo para esta comida. El resto de la semana sigue en {plural(personas, 'persona')}.</p>
-        {siguiente && (
-          <label className="interruptor-fila">
-            <span>
-              <span>Cocinar doble</span>
-              <span className="panel-ayuda">
-                Si lo activas, sobra para la comida del {siguiente.nombre}.{ocupada ? ` Reemplaza a ${recetaPorId(ocupada)?.nombre}.` : ''}
-              </span>
-            </span>
-            <input type="checkbox" role="switch" checked={doble} onChange={e => setDoble(e.target.checked)} />
-          </label>
-        )}
-        <p className="panel-nota">{nuevos.length ? `Suma ${plural(nuevos.length, 'artículo')}${conLista ? (nuevos.length === 1 ? ' nuevo' : ' nuevos') : ''} a tu lista.` : 'No suma artículos nuevos a tu lista.'}</p>
-        <GrupoLineas titulo="Ya en tu lista · compras un poco más" lineas={enLista} />
-        <GrupoLineas titulo="Nuevo en tu lista" lineas={nuevos} />
-      </Panel>
-    )
-  }
+  // S1-03-02: parecidas a lo que ya está en el plan, que todavía no elige.
+  const gusto = actual ?? recetaPorId(Object.values(comidas ?? {}).find(c => c.receta && esPara(recetaPorId(c.receta)!, tiempo))?.receta ?? '')
+  const principales = new Set(gusto ? PRINCIPALES[gusto.id].split(' · ') : [])
+  const parecidas = gusto
+    ? nuevas.filter(r => !enPlan.has(r.id) && !sugeridas.includes(r) && (r.categoria_id === gusto.categoria_id || PRINCIPALES[r.id].split(' · ').some(p => principales.has(p)))).slice(0, 4)
+    : []
 
   return (
     <ExploradorRecetas
       recetas={recetas}
       personas={personas}
       lista={lista}
-      tituloSugeridas={conLista ? 'Con tu lista' : 'Fáciles para empezar'}
-      seleccionadaId={esMovil ? undefined : elegida?.id}
-      // En móvil no hay panel: tocar la receta la agrega, con «Deshacer» en el aviso.
-      onElegir={r => (esMovil ? onAgregar({ receta: r, porciones: personas, doble: false }) : setElegida(r))}
+      sugeridas={{ titulo: conLoComprado ? 'Con lo que ya compraste' : 'Te sugerimos', recetas: sugeridas }}
+      parecidas={gusto && { titulo: `Si te gustó ${gusto.nombre}, prueba`, recetas: parecidas.length >= 3 ? parecidas : [] }}
+      plegado
+      onElegir={onElegir}
       encabezado={sin => (
-        <Encabezado migas={[{ texto: 'Plan semanal', href: '#/plan-semanal/planear' }, { texto: titulo }]} etiqueta="Paso 1 de 3 · Planea" titulo={titulo} detalle={`${sin ?? 'Elige un platillo'}.`} />
+        <header className="guiado-cabeza">
+          {avance && <div className="progreso-guiado"><Progreso texto={`${avance.hechas} de ${avance.total} comidas`} valor={avance.hechas} total={avance.total} /></div>}
+          <h1>{actual ? `Cambia ${conArticulo(tiempo)} del ${d.nombre}` : `${textoTiempo(tiempo)} del ${d.nombre}`}</h1>
+          <p>{sin ? `${sin}.` : actual ? `Ahora tienes ${actual.nombre}. Toca otra receta para cambiarla.` : 'Toca la receta que se te antoje.'}</p>
+          <div className="guiado-acciones">
+            <Boton variante="fantasma" href={hrefVolver}>{avance ? 'Seguir después' : 'Volver'}</Boton>
+            {avance && <Boton variante="suave" onClick={onCompletar}>Llenar el resto por mí</Boton>}
+          </div>
+        </header>
       )}
-      panel={!esMovil && elegida ? panel() : undefined}
     />
   )
 }

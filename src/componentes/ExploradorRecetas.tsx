@@ -1,5 +1,5 @@
 import { useId, useState, type ReactNode } from 'react'
-import { PARECIDAS_A_ENCHILADAS, SUGERENCIAS, type Receta } from '../entidades'
+import { type Receta } from '../entidades'
 import { FILTROS, buscarRecetas, plural, type Articulo, type Filtro } from '../estado/semana'
 import { Boton } from './Boton'
 import { EncabezadoSeccion } from './Encabezado'
@@ -10,12 +10,17 @@ import ajustes from '../assets/ajustes.svg'
 import buscarIcono from '../assets/buscar.svg'
 import './ExploradorRecetas.css'
 
+type Grupo = { titulo: string; recetas: Receta[] }
+
 type Props = {
   /** Recetas que van con el perfil. */
   recetas: Receta[]
   personas: number
   lista: Articulo[]
-  tituloSugeridas: string
+  sugeridas: Grupo
+  parecidas?: Grupo
+  /** Primero las sugerencias; buscar y filtrar aparece al pedirlo. */
+  plegado?: boolean
   seleccionadaId?: string
   onElegir: (r: Receta) => void
   /** El encabezado cambia cuando no hay resultados. */
@@ -23,13 +28,12 @@ type Props = {
   panel?: ReactNode
 }
 
-const POR_SECCION = 4
-
 /** Buscar, filtrar y elegir una receta: lo comparten «Elegir platillo» y «Recetas». */
-export function ExploradorRecetas({ recetas, personas, lista, tituloSugeridas, seleccionadaId, onElegir, encabezado, panel }: Props) {
+export function ExploradorRecetas({ recetas, personas, lista, sugeridas, parecidas, plegado = false, seleccionadaId, onElegir, encabezado, panel }: Props) {
   const [texto, setTexto] = useState('')
   const [filtros, setFiltros] = useState<Filtro[]>([])
   const [verTodas, setVerTodas] = useState(false)
+  const [buscando, setBuscando] = useState(!plegado)
   const uid = useId()
 
   const activo = verTodas || texto.trim() !== '' || filtros.length > 0
@@ -37,16 +41,13 @@ export function ExploradorRecetas({ recetas, personas, lista, tituloSugeridas, s
   const vacio = activo && resultados.length === 0
   const alternar = (f: Filtro) => setFiltros(fs => (fs.includes(f) ? fs.filter(x => x !== f) : [...fs, f]))
   const limpiar = () => { setFiltros([]); setTexto(''); setVerTodas(false) }
-  const deLista = (ids: string[]) => ids.map(id => recetas.find(r => r.id === id)).filter((r): r is Receta => !!r)
-  const sugeridas = deLista(SUGERENCIAS).slice(0, POR_SECCION)
-  const parecidas = deLista(PARECIDAS_A_ENCHILADAS)
 
   // Sin resultados: propone quitar el filtro que más recetas devuelve.
   const mejor = filtros
     .map(f => ({ f, n: buscarRecetas(recetas, texto, filtros.filter(x => x !== f), lista).length }))
     .sort((a, b) => b.n - a.n)[0]
   const nombre = (f: Filtro) => FILTROS.find(x => x.id === f)!.texto
-  const verTodo = <button type="button" className="enlace-texto" onClick={() => setVerTodas(true)}>Ver todo</button>
+  const verTodo = plegado ? undefined : <button type="button" className="enlace-texto" onClick={() => setVerTodas(true)}>Ver todo</button>
   const tarjetas = { personas, lista, seleccionadaId, onElegir }
 
   const controles = (
@@ -64,10 +65,10 @@ export function ExploradorRecetas({ recetas, personas, lista, tituloSugeridas, s
   )
 
   return (
-    <div className={`pantalla${vacio ? '' : ' con-panel'}`}>
+    <div className={`pantalla${vacio || !panel ? '' : ' con-panel'}${plegado ? ' con-plegado' : ''}`}>
       <div className="columna">
         {encabezado(vacio ? (filtros.length ? `Sin resultados con ${plural(filtros.length, 'filtro')}` : 'Sin resultados') : null)}
-        {controles}
+        {buscando && controles}
         <p className="solo-lectores" role="status">{activo ? plural(resultados.length, 'receta') : ''}</p>
         {vacio ? (
           filtros.length ? (
@@ -95,19 +96,20 @@ export function ExploradorRecetas({ recetas, personas, lista, tituloSugeridas, s
           </section>
         ) : (
           <>
-            {sugeridas.length > 0 && (
+            {sugeridas.recetas.length > 0 && (
               <section className="seccion" aria-labelledby={`${uid}-s`}>
-                <EncabezadoSeccion id={`${uid}-s`} titulo={tituloSugeridas} accion={verTodo} />
-                <CuadriculaRecetas recetas={sugeridas} {...tarjetas} />
+                <EncabezadoSeccion id={`${uid}-s`} titulo={sugeridas.titulo} accion={verTodo} />
+                <CuadriculaRecetas recetas={sugeridas.recetas} {...tarjetas} />
               </section>
             )}
-            {parecidas.length > 0 && (
+            {!!parecidas?.recetas.length && (
               <section className="seccion" aria-labelledby={`${uid}-p`}>
-                <EncabezadoSeccion id={`${uid}-p`} titulo="Parecidas a enchiladas" accion={verTodo} />
-                <CuadriculaRecetas recetas={parecidas} {...tarjetas} />
+                <EncabezadoSeccion id={`${uid}-p`} titulo={parecidas.titulo} accion={verTodo} />
+                <CuadriculaRecetas recetas={parecidas.recetas} {...tarjetas} />
               </section>
             )}
-            {!sugeridas.length && !parecidas.length && (
+            {!buscando && <div className="centrado"><Boton variante="suave" icono={buscarIcono} onClick={() => setBuscando(true)}>Buscar otra receta</Boton></div>}
+            {!sugeridas.recetas.length && !parecidas?.recetas.length && (
               <EstadoVacio icono={ajustes} titulo="No hay sugerencias con tus preferencias" descripcion="Revisa tus preferencias o mira todas las recetas que sí van contigo.">
                 <Boton href="#/perfil" conFlecha>Revisar preferencias</Boton>
               </EstadoVacio>

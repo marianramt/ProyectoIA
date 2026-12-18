@@ -1,0 +1,26 @@
+.menus { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap-3); margin: 0; padding: 0; list-style: none; }
+.menus > li { display: flex; min-width: 0; }
+.menu { display: flex; flex-direction: column; width: 100%; padding: var(--gap-1-5); border: 0; border-radius: var(--radius-4xl); background: var(--muted); font: inherit; letter-spacing: var(--tracking); text-align: left; color: var(--foreground); cursor: pointer; transition: background-color var(--duration-state) var(--ease-out), box-shadow var(--duration-state) var(--ease-out); }
+.menu:hover { background: var(--muted-hover); box-shadow: var(--sombra-flotante); }
+.menu:active { background: var(--muted-pressed); box-shadow: none; }
+.menu:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.menu-foto { display: block; height: 160px; padding: 10px; border-radius: var(--radius-media); background: var(--surface-placeholder); }
+.menu-texto { display: flex; flex: 1; flex-direction: column; gap: var(--gap-2); padding: var(--gap-4-5) var(--gap-4); }
+.menu-titulo { font-size: var(--text-4xl); font-weight: var(--font-weight-light); line-height: var(--leading-titulo); letter-spacing: var(--tracking-titulo); }
+.menu-nota { font-size: var(--text-base); line-height: var(--leading); color: var(--muted-foreground); }
+.menu-dato { display: inline-flex; align-items: center; gap: var(--gap-1-5); margin-top: auto; padding-top: var(--gap-2); font-size: var(--text-sm); line-height: var(--leading); }
+.menu--propio { align-items: center; justify-content: center; gap: var(--gap-2); min-height: 120px; padding: var(--gap-5); border: 1.5px dashed var(--input); background: none; text-align: center; }
+.menus-ancha { grid-column: 1 / -1; }
+.menus-ancha .menu { flex-direction: row; align-items: center; }
+.menus-ancha .menu-foto { flex: none; width: 33%; }
+@container (max-width: 1099px) { .menus { grid-template-columns: repeat(2, minmax(0, 1fr)); } .menu-titulo { font-size: 22px; } }
+@container (max-width: 767px) {
+  .menus { grid-template-columns: minmax(0, 1fr); }
+  .menu { flex-direction: row; align-items: stretch; }
+  .menu--propio { flex-direction: column; align-items: center; }
+  .menus-ancha .menu { align-items: stretch; }
+  .menu-foto, .menus-ancha .menu-foto { flex: none; width: 96px; height: auto; padding: var(--gap-1-5); }
+  .menu-foto .chip-dato { padding: 2px 8px; }
+  .menu-texto { padding: var(--gap-3); gap: var(--gap-1-5); }
+  .menu-titulo { font-size: var(--text-xl); line-height: var(--leading-xl); }
+}

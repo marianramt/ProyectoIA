@@ -1,6 +1,6 @@
 import {
   DIAS, INGREDIENTES, MENU_RECETAS, PRINCIPALES, RECETAS, RECETA_INGREDIENTES, SECCIONES_SUPER, SEMANA_BASE, TIEMPOS, recetaPorId,
-  type EtiquetaDieta, type Ingrediente, type Receta, type TiempoComida, type Unidad,
+  type EtiquetaDieta, type Ingrediente, type MenuPrearmado, type Receta, type TiempoComida, type Unidad,
 } from '../entidades'
 
 /* ---------- Estado ---------- */
@@ -20,6 +20,8 @@ export type Comidas = Record<string, Comida>
 
 export type EstadoSemana = {
   personas: number
+  /** Qué comidas del día quiere planear. */
+  tiempos: TiempoComida[]
   /** null = todavía no hay plan. */
   comidas: Comidas | null
   /** Ya planeó antes: ve «Empieza tu semana» en lugar de «Primera vez». */
@@ -33,7 +35,7 @@ export type EstadoSemana = {
 }
 
 export const ESTADO_INICIAL: EstadoSemana = {
-  personas: 4, comidas: null, recurrente: false, comprados: [], enCasa: [], comidasDeLista: null, ultimoCambio: null, guardadas: [],
+  personas: 4, tiempos: TIEMPOS.map(t => t.id), comidas: null, recurrente: false, comprados: [], enCasa: [], comidasDeLista: null, ultimoCambio: null, guardadas: [],
 }
 
 const CLAVE = 'proyectoia:semana'
@@ -63,8 +65,10 @@ export const textoTiempo = (t: TiempoComida) => TIEMPOS.find(x => x.id === t)!.n
 /** «la comida del sábado» / «el desayuno del sábado». */
 export const conArticulo = (t: TiempoComida) => (t === 'desayuno' ? 'el desayuno' : `la ${t}`)
 
-export const comidasDelDia = (comidas: Comidas | null, dia: number) =>
-  TIEMPOS.map(t => ({ tiempo: t.id, clave: clave(dia, t.id), comida: comidas?.[clave(dia, t.id)] }))
+const TODOS = TIEMPOS.map(t => t.id)
+/** Las comidas de un día: las que planea y las que ya tengan platillo. */
+export const comidasDelDia = (comidas: Comidas | null, dia: number, tiempos: TiempoComida[] = TODOS) =>
+  TIEMPOS.map(t => ({ tiempo: t.id, clave: clave(dia, t.id), comida: comidas?.[clave(dia, t.id)] })).filter(c => c.comida || tiempos.includes(c.tiempo))
 
 export const CLAVES = DIAS.flatMap(d => TIEMPOS.map(t => clave(d.n, t.id)))
 export const partes = (c: string) => {
@@ -75,12 +79,12 @@ export const partes = (c: string) => {
 const plural = (n: number, uno: string, varios = `${uno}s`) => `${n} ${n === 1 ? uno : varios}`
 export { plural }
 
-export const resumenPlan = (comidas: Comidas | null) => {
+export const resumenPlan = (comidas: Comidas | null, tiempos: TiempoComida[] = TODOS) => {
   const puestas = Object.values(comidas ?? {})
   const enCasa = puestas.filter(c => c.receta).length
   const fuera = puestas.length - enCasa
-  const faltan = CLAVES.filter(c => !comidas?.[c])
-  return { enCasa, fuera, planeadas: puestas.length, total: CLAVES.length, faltan, cocinadas: puestas.filter(c => c.cocinado).length }
+  const faltan = CLAVES.filter(c => !comidas?.[c] && tiempos.includes(partes(c).tiempo))
+  return { enCasa, fuera, planeadas: puestas.length, total: puestas.length + faltan.length, faltan, cocinadas: puestas.filter(c => c.cocinado).length }
 }
 
 export const resumenDia = (comidas: Comidas | null, dia: number) => {
@@ -95,34 +99,48 @@ export const resumenDia = (comidas: Comidas | null, dia: number) => {
   }
 }
 
-/** Primer hueco del día: la comida va primero, como en el diseño. */
-export const primerHueco = (comidas: Comidas | null, dia: number): TiempoComida =>
-  (['comida', 'desayuno', 'cena'] as TiempoComida[]).find(t => !comidas?.[clave(dia, t)]) ?? 'comida'
-
-/** Primer día con huecos; antes los días sin ninguna comida. */
-export const diaPorPlanear = (comidas: Comidas | null) =>
-  (DIAS.find(d => resumenDia(comidas, d.n).faltan.length === 3) ?? DIAS.find(d => resumenDia(comidas, d.n).faltan.length > 0) ?? DIAS[0]).n
-
-export const huecoParaReceta = (comidas: Comidas | null) => {
-  const dia = diaPorPlanear(comidas)
-  const tiempo = primerHueco(comidas, dia)
-  return { dia, tiempo, libre: !comidas?.[clave(dia, tiempo)] }
-}
+/** Orden para llenar la semana: primero la comida fuerte de cada día. */
+const ORDEN: TiempoComida[] = ['comida', 'cena', 'desayuno']
+/** Siguiente comida sin elegir. */
+export const siguienteHueco = (comidas: Comidas | null, tiempos: TiempoComida[]) =>
+  ORDEN.filter(t => tiempos.includes(t)).flatMap(t => DIAS.map(d => clave(d.n, t))).find(c => !comidas?.[c])
 
 const desdeRecetas = (mapa: Record<string, string>): Comidas => Object.fromEntries(Object.entries(mapa).map(([k, receta]) => [k, { receta }]))
 
-/** Menú prearmado: sus platillos de lunes a viernes y domingo; desayunos y cenas de la semana base. El sábado queda libre. */
-export const comidasDeMenu = (menuId: string): Comidas => {
-  const platillos = MENU_RECETAS.filter(m => m.menu_id === menuId).sort((a, b) => a.dia - b.dia).map(m => m.receta_id)
-  const destinos = ['1-comida', '2-comida', '3-comida', '4-comida', '5-comida', '5-cena', '7-comida']
-  const mapa: Record<string, string> = { ...SEMANA_BASE, '5-cena': 'sopa-de-tortilla' }
-  destinos.forEach((d, i) => { if (platillos[i]) mapa[d] = platillos[i] })
-  return desdeRecetas(mapa)
-}
-export const comidasBase = () => desdeRecetas(SEMANA_BASE)
+export const comidasBase = (tiempos: TiempoComida[]) =>
+  desdeRecetas(Object.fromEntries(Object.entries(SEMANA_BASE).filter(([c]) => tiempos.includes(partes(c).tiempo))))
 
-/** Completa los huecos con la semana base sin tocar lo que ya se eligió. */
-export const completarSemana = (comidas: Comidas | null): Comidas => ({ ...comidasBase(), ...comidas })
+/** ¿La receta va con ese momento del día? */
+export const esPara = (r: Receta, t: TiempoComida) =>
+  t === 'desayuno' ? r.categoria_id === 'desayunos' : t === 'cena' ? ['sopas', 'antojitos', 'ensaladas'].includes(r.categoria_id) : r.categoria_id !== 'desayunos'
+
+/** Llena los huecos sin tocar lo elegido: repite lo menos posible, prefiere las del menú y las que comparten ingredientes. */
+export const llenar = (comidas: Comidas | null, tiempos: TiempoComida[], recetas: Receta[], preferidas: string[] = []): Comidas => {
+  const nuevas: Comidas = { ...comidas }
+  const veces = new Map<string, number>()
+  const enUso = new Set<string>()
+  const contar = (id: string) => {
+    veces.set(id, (veces.get(id) ?? 0) + 1)
+    ingredientesDe(id).forEach(i => enUso.add(i.ingrediente_id))
+  }
+  Object.values(nuevas).forEach(c => c.receta && contar(c.receta))
+  for (let c = siguienteHueco(nuevas, tiempos); c; c = siguienteHueco(nuevas, tiempos)) {
+    const { tiempo } = partes(c)
+    const propias = recetas.filter(r => esPara(r, tiempo))
+    const puntos = (r: Receta) => (veces.get(r.id) ?? 0) * 1000 + (preferidas.includes(r.id) ? 0 : 100) + ingredientesDe(r.id).filter(i => !enUso.has(i.ingrediente_id)).length
+    const mejor = [...(propias.length ? propias : recetas)].sort((a, b) => puntos(a) - puntos(b))[0]
+    if (!mejor) break
+    nuevas[c] = { receta: mejor.id }
+    contar(mejor.id)
+  }
+  return nuevas
+}
+
+/** Semana completa a partir de un menú prearmado, sin salirse de lo que promete. */
+export const semanaDeMenu = (menu: MenuPrearmado, tiempos: TiempoComida[], recetas: Receta[]) => {
+  const van = recetas.filter(r => (menu.tipo === 'vegetariana' ? r.etiquetas_dieta.includes('vegetariana') : menu.tipo === 'rapida' ? r.tiempo_total_min <= 30 : true))
+  return llenar({}, tiempos, van, MENU_RECETAS.filter(m => m.menu_id === menu.id).map(m => m.receta_id))
+}
 
 /* ---------- Lista del súper ---------- */
 

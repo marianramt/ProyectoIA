@@ -27,12 +27,11 @@ src/
 
 | Ruta | Pantallas de Figma (escritorio / móvil) |
 | --- | --- |
-| `#/plan-semanal` | 00 / 12a la primera vez · 01 / 12 si ya planeó antes · el plan si hay uno |
-| `#/plan-semanal/empezar` | 01 / 12 · Empezar la semana |
-| `#/plan-semanal/menu/:id` | 01b · Vista previa de menú |
-| `#/plan-semanal/planear` | 02, 02b, 02c, 02v, 02v2 / 13, 13b, 13c, 13v, 13v2 · según cuánto falte |
-| `#/plan-semanal/elegir/:dia/:tiempo` | 03, 03v / 14, 14v · Elegir platillo |
-| `#/plan-semanal/cambiar/:dia/:tiempo` | 07 / 16 · Cambiar platillo |
+| `#/plan-semanal` | Tu semana si ya hay plan; si no, el paso 1 |
+| `#/plan-semanal/empezar` | Paso 1 · Tu casa (personas y comidas) |
+| `#/plan-semanal/menu` | Paso 2 · Tu menú |
+| `#/plan-semanal/revisar` | Paso 3 · Revisa |
+| `#/plan-semanal/elegir/:dia/:tiempo` | Elegir o cambiar un platillo (`/seguir` = platillo por platillo) |
 | `#/plan-semanal/cierre` | 10b / 11b · Cierre de semana |
 | `#/lista-super` | 04, 04d, 05, 06 / 08, 08d, 17, 15 · Lista del súper |
 | `#/lista-super/pdf` | 09 · PDF descargado |
