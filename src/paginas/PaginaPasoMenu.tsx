@@ -1,7 +1,8 @@
 import { Boton } from '../componentes/Boton'
+import { FotoPlatillo } from '../componentes/FotoPlatillo'
 import { Icono } from '../componentes/Icono'
 import { Pasos } from '../componentes/Pasos'
-import { CAMBIOS_SUGERIDOS, NOTAS_MENU, recetaPorId, type MenuPrearmado } from '../entidades'
+import { CAMBIOS_SUGERIDOS, FOTO_MENU, NOTAS_MENU, recetaPorId, type MenuPrearmado } from '../entidades'
 import tiempo from '../assets/tiempo.svg'
 import calendario from '../assets/calendario.svg'
 import repetir from '../assets/repetir.svg'
@@ -44,7 +45,7 @@ export function PaginaPasoMenu({ menus, recurrente, semana, anterior, onUsarMenu
         {opciones.map(o => (
           <li key={o.id} className={o.id === 'repetir' ? 'menus-ancha' : ''}>
             <button type="button" className="menu" onClick={o.alElegir}>
-              <span className="menu-foto">{o.etiqueta && <span className="chip-dato">{o.etiqueta}</span>}</span>
+              <span className="menu-foto"><FotoPlatillo receta={FOTO_MENU[o.id]} ancho="440px" />{o.etiqueta && <span className="chip-dato">{o.etiqueta}</span>}</span>
               <span className="menu-texto">
                 <span className="menu-titulo">{o.titulo}</span>
                 <span className="menu-nota">{o.nota}</span>

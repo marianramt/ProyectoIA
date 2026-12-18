@@ -3,6 +3,7 @@ import { Boton } from '../componentes/Boton'
 import { Buscador } from '../componentes/Buscador'
 import { Encabezado, EncabezadoSeccion } from '../componentes/Encabezado'
 import { EstadoVacio } from '../componentes/EstadoVacio'
+import { FotoPlatillo } from '../componentes/FotoPlatillo'
 import { Icono } from '../componentes/Icono'
 import { GrupoLineas, Panel } from '../componentes/Panel'
 import { CuadriculaRecetas } from '../componentes/TarjetaReceta'
@@ -57,6 +58,10 @@ export function PaginaColecciones({ guardadas, comidas, personas, lista, hrefRec
     { id: 'sin-gluten', nombre: 'Sin gluten', nota: 'Todas sin gluten.', icono: hoja, dato: 'Dieta', recetas: guardadas.filter(r => r.etiquetas_dieta.includes('sin_gluten')) },
   ].filter(c => c.recetas.length)
 
+  // Portada: la primera receta de cada colección que no sea ya portada de otra.
+  const portadas: Record<string, string> = {}
+  for (const c of colecciones) portadas[c.id] = (c.recetas.find(r => !Object.values(portadas).includes(r.id)) ?? c.recetas[0]).id
+
   const q = normalizar(texto)
   const coincide = (t: string) => normalizar(t).includes(q)
   const visibles = colecciones.filter(c => !q || coincide(c.nombre) || c.recetas.some(r => coincide(r.nombre)))
@@ -103,7 +108,7 @@ export function PaginaColecciones({ guardadas, comidas, personas, lista, hrefRec
               {visibles.map(c => (
                 <li key={c.id}>
                   <button type="button" className={`coleccion${c.id === elegida.id ? ' is-seleccionada' : ''}`} aria-pressed={c.id === elegida.id} onClick={() => setElegidaId(c.id)}>
-                    <span className="coleccion-foto" aria-hidden="true" />
+                    <span className="coleccion-foto" aria-hidden="true"><FotoPlatillo receta={portadas[c.id]} /></span>
                     <span className="coleccion-texto">
                       <span>{c.nombre}</span>
                       <span className="coleccion-datos">

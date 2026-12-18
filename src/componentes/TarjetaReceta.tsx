@@ -1,5 +1,6 @@
 import { CATEGORIAS, PASOS, PRINCIPALES, type Receta } from '../entidades'
 import { TEXTO_DIETA, TEXTO_DIFICULTAD, impactoEnLista, plural, type Articulo } from '../estado/semana'
+import { FotoPlatillo } from './FotoPlatillo'
 import { Icono } from './Icono'
 import tiempo from '../assets/tiempo.svg'
 import dificultad from '../assets/dificultad.svg'
@@ -38,6 +39,7 @@ export function TarjetaReceta({ receta, personas, lista, seleccionada = false, s
       onClick={() => onElegir(receta)}
     >
       <span className="tarjeta-receta-foto" aria-hidden="true">
+        <FotoPlatillo receta={receta.id} />
         <span className="chip-dato solo-movil">{CATEGORIAS.find(c => c.id === receta.categoria_id)?.nombre}</span>
       </span>
       <span className="tarjeta-receta-contenido">

@@ -251,6 +251,16 @@ export const MENU_RECETAS: MenuReceta[] = [
   ...menu('temporada-invierno', ['pozole', 'caldo-de-res', 'champurrado', 'crema-de-elote', 'lentejas', 'sopa-de-tortilla']),
 ]
 
+/** Platillo que ilustra cada menú; siempre es uno de los que incluye. */
+export const FOTO_MENU: Record<string, string> = {
+  'semana-rapida': 'tacos-de-pollo',
+  'semana-economica': 'picadillo',
+  vegetariana: 'ensalada-de-nopales',
+  'temporada-invierno': 'pozole',
+  'plan-4-dias': 'caldo-de-pollo',
+  repetir: 'caldo-tlalpeno',
+}
+
 /** Texto editorial del panel (no forma parte de ENT.01): por qué conviene el menú. */
 export const NOTAS_MENU: Record<string, string> = {
   'semana-rapida': 'Comparten pollo, frijol y tortilla: compras menos.',

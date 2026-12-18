@@ -1,5 +1,6 @@
 import { recetaPorId, type TiempoComida } from '../entidades'
 import { TEXTO_DIFICULTAD, conArticulo, diaDe, partes, textoTiempo, type Comida } from '../estado/semana'
+import { FotoPlatillo } from './FotoPlatillo'
 import { Icono } from './Icono'
 import tiempoIcono from '../assets/tiempo.svg'
 import dificultad from '../assets/dificultad.svg'
@@ -33,7 +34,9 @@ export function TarjetaPlatillo({ clave, tiempo, comida, tamano = 'grande', onTo
 
   const contenido = (
     <>
-      <span className="platillo-foto" aria-hidden="true" />
+      <span className="platillo-foto" aria-hidden="true">
+        <FotoPlatillo receta={receta?.id} ancho={tamano === 'grande' ? '600px' : '170px'} />
+      </span>
       <span className="platillo-contenido">
         <span className="platillo-tiempo">
           {textoTiempo(tiempo)}

@@ -5,7 +5,7 @@
 .coleccion:active { background: var(--muted-pressed); box-shadow: none; }
 .coleccion:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 .coleccion.is-seleccionada { box-shadow: inset 0 0 0 2px var(--primary); }
-.coleccion-foto { display: block; height: 130px; border-radius: var(--radius-media); background: var(--surface-placeholder); }
+.coleccion-foto { display: block; position: relative; overflow: hidden; height: 130px; border-radius: var(--radius-media); background: var(--surface-placeholder); }
 .coleccion-texto { display: flex; flex-direction: column; gap: var(--gap-3); padding: var(--gap-4-5) var(--gap-4); font-size: var(--text-xl); font-weight: var(--font-weight-light); line-height: var(--leading-xl); }
 .coleccion-datos { display: flex; flex-wrap: wrap; gap: var(--gap-1-5) var(--gap-3-5); font-size: var(--text-base); font-weight: var(--font-weight-normal); color: var(--muted-foreground); }
 .coleccion-datos > span { display: inline-flex; align-items: center; gap: var(--gap-1-5); white-space: nowrap; }

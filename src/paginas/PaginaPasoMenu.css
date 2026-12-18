@@ -4,7 +4,7 @@
 .menu:hover { background: var(--muted-hover); box-shadow: var(--sombra-flotante); }
 .menu:active { background: var(--muted-pressed); box-shadow: none; }
 .menu:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
-.menu-foto { display: block; height: 160px; padding: 10px; border-radius: var(--radius-media); background: var(--surface-placeholder); }
+.menu-foto { display: block; position: relative; overflow: hidden; height: 160px; padding: 10px; border-radius: var(--radius-media); background: var(--surface-placeholder); }
 .menu-texto { display: flex; flex: 1; flex-direction: column; gap: var(--gap-2); padding: var(--gap-4-5) var(--gap-4); }
 .menu-titulo { font-size: var(--text-4xl); font-weight: var(--font-weight-light); line-height: var(--leading-titulo); letter-spacing: var(--tracking-titulo); }
 .menu-nota { font-size: var(--text-base); line-height: var(--leading); color: var(--muted-foreground); }
