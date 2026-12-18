@@ -9,7 +9,8 @@ export function Panel({ etiqueta, titulo, datos, nota, children, acciones, class
   const id = useId()
   return (
     <aside className={`panel ${className}`} aria-labelledby={id}>
-      <div className="panel-columna">
+      {/* La key devuelve el panel arriba al elegir otra tarjeta */}
+      <div key={titulo} className="panel-columna">
         {etiqueta && <p className="etiqueta etiqueta--panel">{etiqueta}</p>}
         <h2 id={id} className="panel-titulo">{titulo}</h2>
         {datos && <p className="panel-datos">{datos}</p>}

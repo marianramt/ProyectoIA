@@ -26,6 +26,34 @@
 .panel-grupo ul { margin: 0; padding: 0; list-style: none; }
 .panel .selector-cantidad { color: var(--foreground); }
 
+/* Escritorio: el panel se queda fijo y solo se desplaza la columna de tarjetas.
+   Si su contenido no cabe, se desplaza por dentro y la acción sigue a la vista. */
+@container (min-width: 1100px) {
+  .con-panel > .panel {
+    position: sticky;
+    top: 96px;
+    align-self: flex-start;
+    height: calc(100dvh - 96px - var(--gap-6));
+    min-height: 360px;
+    /* Baja sobre la zona vacía del pie, para que el pie no lo empuje al final */
+    margin-bottom: -96px;
+  }
+  .con-panel > .panel > .panel-columna {
+    flex: 0 1 auto;
+    min-height: 0;
+    margin: calc(var(--gap-1) * -1);
+    padding: var(--gap-1);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--muted-foreground) transparent;
+  }
+  .con-panel > .panel > .panel-columna > * { flex: none; }
+  .con-panel > .panel > .panel-acciones { flex: none; }
+}
+@media (min-width: 1100px) {
+  .sitio:has(.con-panel) > :first-child { position: sticky; top: 0; z-index: 20; background: var(--background); }
+}
 @container (max-width: 1099px) {
   .con-panel { flex-direction: column; }
   .panel { width: 100%; }
