@@ -13,11 +13,10 @@ import { PaginaHoy } from './paginas/PaginaHoy'
 import { PaginaReceta } from './paginas/PaginaReceta'
 import { PaginaRecetas } from './paginas/PaginaRecetas'
 import { PaginaColecciones } from './paginas/PaginaColecciones'
-import { PaginaCierre } from './paginas/PaginaCierre'
 import { CAMBIOS_SUGERIDOS, MENUS_PREARMADOS, PLAN_4_DIAS, SEMANA, TIEMPOS, recetaPorId, type MenuPrearmado, type Receta, type TiempoComida } from './entidades'
 import {
-  calcularLista, cargarSemana, clave, comidasBase, conArticulo, diaDe, esPara, formatoCompra, guardarSemana, ingredientesDe, llenar, partes, plural,
-  porSeccion, recetasAptas, resumenPlan, semanaDeMenu, siguienteHueco, textoTiempo, yaLoTienes, type Comidas, type EstadoSemana,
+  calcularLista, cargarSemana, clave, comidasBase, conArticulo, diaDe, enSemana, esPara, formatoCompra, guardarSemana, ingredientesDe, llenar, partes, plural,
+  porSeccion, recetasAptas, resumenPlan, semanaDeMenu, semanasDe, siguienteHueco, textoTiempo, textosSemana, yaLoTienes, type Comidas, type EstadoSemana,
 } from './estado/semana'
 import { crearPdf, type LineaPdf } from './estado/pdf'
 import inicio from './assets/inicio.svg'
@@ -69,7 +68,10 @@ export default function App() {
   const [rutaAnterior, setRutaAnterior] = useState(RUTA_INICIAL)
   const rutaRef = useRef(ruta)
   const [perfil, setPerfil] = useState<Perfil>(cargarPerfil)
-  const [semana, setSemana] = useState<EstadoSemana>(() => cargarSemana(cargarPerfil().personas))
+  const [semana, setSemana] = useState<EstadoSemana>(() => {
+    const guardada = cargarSemana(cargarPerfil().personas)
+    return rutaDesdeHash() === 'inicio' ? enSemana(guardada, 0) : guardada
+  })
   const [aviso, setAviso] = useState<Aviso | null>(null)
   const numAviso = useRef(0)
 
@@ -80,6 +82,8 @@ export default function App() {
       setRutaAnterior(rutaRef.current)
       rutaRef.current = sig
       setRuta(sig)
+      // Inicio siempre habla de la semana en curso.
+      if (sig === 'inicio') setSemana(s => enSemana(s, 0))
     }
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
@@ -96,10 +100,21 @@ export default function App() {
   const aplicar = (cambio: Partial<EstadoSemana>, titulo: string, mensaje?: string) => {
     const antes = semana
     setSemana({ ...semana, ...cambio })
-    avisar({ titulo, mensaje, accion: { texto: 'Deshacer', alPulsar: () => { setSemana(antes); cerrarAviso() } } })
+    avisar({ titulo, mensaje, accion: { texto: 'Deshacer', alPulsar: () => { setSemana(s => enSemana(antes, s.n)); cerrarAviso() } } })
   }
 
   const { personas, tiempos, comidas, guardadas } = semana
+  const textos = textosSemana(semana.n)
+  const semanas = useMemo(() => semanasDe(semana), [semana])
+  const verSemana = (n: number) => { cerrarAviso(); setSemana(s => enSemana(s, n)) }
+  /** Abre la siguiente semana libre; las ya planeadas y sus listas no se tocan. */
+  const nuevaSemana = () => {
+    const ocupadas = semanas.map(s => s.n)
+    let n = 0
+    while (ocupadas.includes(n)) n++
+    verSemana(n)
+    navegar('plan-semanal/empezar')
+  }
   const aptas = useMemo(() => recetasAptas(perfil), [perfil])
   const lista = useMemo(() => calcularLista(comidas, personas), [comidas, personas])
   /** Si el plan cambió después de comprar, la lista sigue siendo la anterior hasta «Actualizar lista». */
@@ -122,7 +137,13 @@ export default function App() {
     estrenar(Object.fromEntries(PLAN_4_DIAS.map(p => [clave(p.dia, 'comida'), { receta: p.receta }])), 'Plan de 4 días listo')
     navegar('plan-semanal/revisar')
   }
+  const anterior = semana.otras[semana.n - 1]?.comidas
   const repetirSemana = () => {
+    if (anterior) {
+      estrenar(Object.fromEntries(Object.entries(anterior).map(([k, c]) => [k, { ...c, cocinado: undefined }])), 'Repetiste tu semana')
+      navegar('plan-semanal/revisar')
+      return
+    }
     const nuevas = comidasBase(tiempos)
     CAMBIOS_SUGERIDOS.forEach(c => { if (nuevas[c.clave]) nuevas[c.clave] = { receta: c.receta } })
     estrenar(nuevas, 'Repetiste tu semana pasada')
@@ -133,12 +154,6 @@ export default function App() {
   const elegirYo = () => {
     estrenar({}, 'Empezaste de cero')
     navegar(rutaSeguir(siguienteHueco({}, tiempos)!))
-  }
-  /** Desde el cierre: la semana que acaba de cocinar, sin marcas de cocinado. */
-  const repetirEstaSemana = () => {
-    const nuevas: Comidas = Object.fromEntries(Object.entries(comidas ?? {}).map(([k, c]) => [k, { ...c, cocinado: undefined }]))
-    aplicar(planNuevo(nuevas), 'Repetiste tu semana', `${plural(Object.keys(nuevas).length, 'comida')}, igual que esta semana.`)
-    navegar('plan-semanal/revisar')
   }
   const completar = () => {
     const nuevas = llenar(comidas, tiempos, aptas)
@@ -179,7 +194,7 @@ export default function App() {
     const anterior = comidas?.[c]?.receta ? recetaPorId(comidas[c].receta!) : undefined
     const { dia, tiempo } = partes(c)
     const nuevas: Comidas = { ...sinSobras(c, comidas ?? {}), [c]: { receta: receta.id, porciones: porciones === personas ? undefined : porciones } }
-    const cuando = `${capital(diaDe(dia).nombre)} ${diaDe(dia).fecha} · ${textoTiempo(tiempo)}`
+    const cuando = `${capital(diaDe(dia).nombre)} ${diaDe(dia, semana.n).fecha} · ${textoTiempo(tiempo)}`
     // S1-01-02: después de comprar, la lista avisa que el plan cambió.
     if (anterior && compraHecha) {
       aplicar({ comidas: nuevas, comidasDeLista: semana.comidasDeLista ?? comidas, ultimoCambio: { de: anterior.nombre, a: receta.nombre } }, `Cambiaste ${anterior.nombre} por ${receta.nombre}`, `${cuando}. Tu lista quedó desactualizada.`)
@@ -234,7 +249,7 @@ export default function App() {
     try {
       const lineas: LineaPdf[] = [
         { texto: 'Lista del súper', tam: 20, salto: 20 },
-        { texto: `${SEMANA.textoLargo} · ${plural(personas, 'persona')} · ${plural(porComprar.length, 'artículo')}`, tam: 9 },
+        { texto: `${textos.textoLargo} · ${plural(personas, 'persona')} · ${plural(porComprar.length, 'artículo')}`, tam: 9 },
         ...porSeccion(porComprar).flatMap(({ seccion, articulos }): LineaPdf[] => [
           { texto: `${seccion.orden}. ${seccion.nombre.toUpperCase()}`, tam: 9, negrita: true, salto: 28 },
           ...articulos.flatMap((a, i): LineaPdf[] => [
@@ -247,17 +262,17 @@ export default function App() {
       const url = URL.createObjectURL(crearPdf(lineas))
       const a = document.createElement('a')
       a.href = url
-      a.download = SEMANA.archivo
+      a.download = textos.archivo
       a.click()
       setTimeout(() => URL.revokeObjectURL(url), 10000)
-      avisar({ titulo: 'Lista descargada', mensaje: SEMANA.archivo, accion: { texto: 'Abrir', alPulsar: () => { cerrarAviso(); navegar('lista-super/pdf') } } })
+      avisar({ titulo: 'Lista descargada', mensaje: textos.archivo, accion: { texto: 'Abrir', alPulsar: () => { cerrarAviso(); navegar('lista-super/pdf') } } })
     } catch {
       avisar({ tono: 'error', titulo: 'No pudimos descargar tu lista', mensaje: 'Tu lista está guardada.', accion: { texto: 'Reintentar', alPulsar: descargar } })
     }
   }
   /** Sin servidor no hay enlace que compartir: se comparte el texto de la lista. */
   const compartir = async () => {
-    const texto = [`Lista del súper · ${SEMANA.texto}`, ...porSeccion(porComprar).flatMap(s => ['', s.seccion.nombre, ...s.articulos.map(a => `- ${a.ingrediente.nombre}: ${formatoCompra(a.cantidad, a.ingrediente.unidad_base)}`)])].join('\n')
+    const texto = [`Lista del súper · ${textos.texto}`, ...porSeccion(porComprar).flatMap(s => ['', s.seccion.nombre, ...s.articulos.map(a => `- ${a.ingrediente.nombre}: ${formatoCompra(a.cantidad, a.ingrediente.unidad_base)}`)])].join('\n')
     try {
       if (navigator.share && window.matchMedia('(pointer: coarse)').matches) {
         await navigator.share({ title: 'Lista del súper', text: texto })
@@ -275,7 +290,7 @@ export default function App() {
 
   const guardarPerfil = (p: Perfil) => {
     setPerfil(p)
-    if (p.personas !== perfil.personas) setSemana(s => ({ ...s, personas: p.personas }))
+    if (p.personas !== perfil.personas) setSemana(s => ({ ...s, personas: p.personas, otras: Object.fromEntries(Object.entries(s.otras).map(([n, d]) => [n, { ...d, personas: p.personas }])) }))
     try {
       localStorage.setItem(CLAVE_PERFIL, JSON.stringify(p))
     } catch {
@@ -285,9 +300,12 @@ export default function App() {
     avisar({ titulo: 'Cambios guardados', mensaje: ocultas ? `Quitamos ${plural(ocultas, 'receta')} que no van con tus preferencias.` : undefined })
   }
   const guardarReceta = (r: Receta) => {
-    const estaba = guardadas.includes(r.id)
-    setSemana({ ...semana, guardadas: estaba ? guardadas.filter(x => x !== r.id) : [r.id, ...guardadas] })
-    avisar(estaba ? { titulo: 'Receta quitada de Colecciones' } : { titulo: 'Receta guardada', mensaje: 'Está en Colecciones · Favoritas.' })
+    if (guardadas.includes(r.id)) {
+      aplicar({ guardadas: guardadas.filter(x => x !== r.id) }, `Quitaste ${r.nombre} de Colecciones`)
+      return
+    }
+    setSemana({ ...semana, guardadas: [r.id, ...guardadas] })
+    avisar({ titulo: `Guardaste ${r.nombre}`, mensaje: 'Está en Colecciones · Favoritas.', accion: { texto: 'Ver', alPulsar: () => { cerrarAviso(); navegar('colecciones') } } })
   }
   const tieneTodo = (r: Receta) => ingredientesDe(r.id).every(i => semana.comprados.includes(i.ingrediente_id) || semana.enCasa.includes(i.ingrediente_id))
 
@@ -306,14 +324,15 @@ export default function App() {
 
   const planSemanalRuta = () => {
     const [, sub, a, b, c] = tramos
-    if (sub === 'cierre' && resumenPlan(comidas).enCasa)
-      return <PaginaCierre comidas={comidas!} personas={personas} onPersonas={cambiarPersonas} onRepetir={repetirEstaSemana} onArmar={() => { aplicar({ ...planNuevo({}), comidas: null }, 'Semana cerrada', 'Vamos con la siguiente.'); navegar('plan-semanal/empezar') }} />
     if ((sub === 'elegir' || sub === 'cambiar') && esDia(Number(a)) && esTiempo(b)) {
       const plan = resumenPlan(comidas, tiempos)
       return (
         <PaginaElegir
           key={ruta}
           dia={Number(a)}
+          semana={semana.n}
+          guardadas={guardadas}
+          onGuardar={guardarReceta}
           tiempo={b}
           comidas={comidas}
           personas={personas}
@@ -328,10 +347,11 @@ export default function App() {
       )
     }
     if (sub === 'menu')
-      return <PaginaPasoMenu menus={MENUS_PREARMADOS} recurrente={semana.recurrente} onUsarMenu={usarMenu} onRepetir={repetirSemana} onPlan4Dias={usarPlan4Dias} onElegirYo={elegirYo} />
+      return <PaginaPasoMenu semana={semana.n ? textos.texto : undefined} anterior={anterior ? textosSemana(semana.n - 1).fechas : undefined} menus={MENUS_PREARMADOS} recurrente={semana.recurrente} onUsarMenu={usarMenu} onRepetir={repetirSemana} onPlan4Dias={usarPlan4Dias} onElegirYo={elegirYo} />
     if (comidas && sub !== 'empezar')
-      return <PaginaSemana comidas={comidas} tiempos={tiempos} personas={personas} articulos={lista.length} revisando={sub === 'revisar'} onCompletar={completar} onPorciones={fijarPorciones} onDoble={fijarDoble} onFuera={comerFuera} />
-    return <PaginaPasoCasa nombre={semana.recurrente ? undefined : perfil.nombre} personas={personas} tiempos={tiempos} onPersonas={n => setSemana({ ...semana, personas: n })} onTiempos={t => setSemana({ ...semana, tiempos: t })} />
+      return <PaginaSemana key={semana.n} semana={semana.n} semanas={semanas} onSemana={verSemana} onNueva={nuevaSemana} comidas={comidas} tiempos={tiempos} personas={personas} articulos={lista.length} revisando={sub === 'revisar'} onCompletar={completar} onPorciones={fijarPorciones} onDoble={fijarDoble} onFuera={comerFuera} />
+    const volver = comidas || semana.n ? () => { if (!comidas) verSemana(0); navegar('plan-semanal') } : undefined
+    return <PaginaPasoCasa semana={semana.n ? textos.texto : undefined} onCancelar={volver} nombre={semana.recurrente ? undefined : perfil.nombre} personas={personas} tiempos={tiempos} onPersonas={n => setSemana({ ...semana, personas: n })} onTiempos={t => setSemana({ ...semana, tiempos: t })} />
   }
 
   const contenido = () => {
@@ -339,9 +359,14 @@ export default function App() {
     if (seccion === 'plan-semanal') return planSemanalRuta()
 
     if (seccion === 'lista-super') {
-      if (tramos[1] === 'pdf' && porComprar.length) return <PaginaPdf articulos={porComprar} personas={personas} />
+      if (tramos[1] === 'pdf' && porComprar.length) return <PaginaPdf semana={textos.textoLargo} articulos={porComprar} personas={personas} />
       return (
         <PaginaLista
+          key={semana.n}
+          semana={semana.n}
+          semanas={semanas}
+          onSemana={verSemana}
+          onNueva={nuevaSemana}
           articulos={listaVisible}
           platillos={Object.values(semana.comidasDeLista ?? comidas ?? {}).filter(c => c.receta).length}
           personas={personas}
@@ -369,14 +394,14 @@ export default function App() {
       const receta = comida?.receta ? recetaPorId(comida.receta) : undefined
       if (c && comida && receta) {
         const { dia, tiempo } = partes(c)
-        const d = diaDe(dia)
-        const esHoy = dia === SEMANA.hoy
+        const d = diaDe(dia, semana.n)
+        const esHoy = semana.n === 0 && dia === SEMANA.hoy
         return (
           <PaginaReceta
             key={ruta}
             receta={receta}
             porciones={comida.porciones ?? personas}
-            migas={[{ texto: 'Inicio', href: '#/inicio' }, { texto: receta.nombre }]}
+            migas={[semana.n ? { texto: 'Plan semanal', href: '#/plan-semanal' } : { texto: 'Inicio', href: '#/inicio' }, { texto: receta.nombre }]}
             momento={esHoy ? `Hoy ${tiempo === 'desayuno' ? 'al desayuno' : `a ${conArticulo(tiempo)}`}` : `${capital(d.nombre)} ${d.fecha}`}
             tieneTodo={tieneTodo(receta)}
             guardada={guardadas.includes(receta.id)}
@@ -398,11 +423,11 @@ export default function App() {
         return (
           <PaginaReceta key={ruta} receta={receta} porciones={personas} migas={[{ texto: 'Recetas', href: '#/recetas' }, { texto: receta.nombre }]} tieneTodo={tieneTodo(receta)} guardada={guardadas.includes(receta.id)} cocinada={false} onGuardar={() => guardarReceta(receta)} onAgregar={n => agregarDondeQuepa(receta, n)} />
         )
-      return <PaginaRecetas recetas={aptas} personas={personas} lista={lista} hrefReceta={hrefReceta} onAgregar={r => agregarDondeQuepa(r)} />
+      return <PaginaRecetas guardadas={guardadas} onGuardar={guardarReceta} recetas={aptas} personas={personas} lista={lista} hrefReceta={hrefReceta} onAgregar={r => agregarDondeQuepa(r)} />
     }
 
     if (seccion === 'colecciones')
-      return <PaginaColecciones guardadas={guardadas.map(recetaPorId).filter((r): r is Receta => !!r)} comidas={comidas} personas={personas} lista={lista} hrefReceta={hrefReceta} onPlanear={planearColeccion} />
+      return <PaginaColecciones guardadas={guardadas.map(recetaPorId).filter((r): r is Receta => !!r)} comidas={comidas} personas={personas} lista={lista} hrefReceta={hrefReceta} onGuardar={guardarReceta} onPlanear={planearColeccion} />
 
     return noEncontrada(seccion === 'contacto' ? 'Contacto' : 'Acerca de')
   }

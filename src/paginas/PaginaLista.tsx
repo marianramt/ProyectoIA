@@ -5,7 +5,8 @@ import { Encabezado } from '../componentes/Encabezado'
 import { EstadoVacio } from '../componentes/EstadoVacio'
 import { Icono } from '../componentes/Icono'
 import { BarraResumen } from '../componentes/Semana'
-import { formatoCompra, plural, porSeccion, type Articulo, type EstadoSemana } from '../estado/semana'
+import { SelectorSemana } from '../componentes/SelectorSemana'
+import { formatoCompra, plural, porSeccion, textosSemana, type Articulo, type EstadoSemana, type SemanaResumida } from '../estado/semana'
 import canasta from '../assets/canasta.svg'
 import circulo from '../assets/circulo.svg'
 import check from '../assets/check-circulo.svg'
@@ -14,6 +15,10 @@ import descargar from '../assets/descargar.svg'
 import './PaginaLista.css'
 
 type Props = {
+  semana: number
+  semanas: SemanaResumida[]
+  onSemana: (n: number) => void
+  onNueva: () => void
   articulos: Articulo[]
   platillos: number
   personas: number
@@ -34,13 +39,17 @@ export function PaginaLista(p: Props) {
   const { articulos, platillos, personas, comprados, enCasa, cambio } = p
   const [marcandoCasa, setMarcandoCasa] = useState(false)
 
+  const otras = p.semanas.length > 1
+  const selector = <SelectorSemana semanas={p.semanas} activa={p.semana} dato={s => (s.articulos ? plural(s.articulos, 'artículo') : 'sin lista')} onElegir={p.onSemana} onNueva={p.onNueva} />
+
   if (!articulos.length)
     return (
       <div className="pantalla pantalla--columna">
         <Encabezado titulo="Lista del súper" detalle="Aún está vacía." />
-        <EstadoVacio alto icono={canasta} titulo="Tu lista se arma con tu plan" descripcion="Elige qué vas a comer esta semana y sumamos los ingredientes por ti, sin repetidos y por sección del súper.">
+        {otras && selector}
+        <EstadoVacio alto icono={canasta} titulo="Tu lista se arma con tu plan" descripcion="Elige qué vas a comer en la semana y sumamos los ingredientes por ti, sin repetidos y por sección del súper.">
           <Boton conFlecha href="#/plan-semanal">Planear mi semana</Boton>
-          <Boton variante="suave" onClick={p.onRepetir}>Repetir semana pasada</Boton>
+          {p.semana === 0 && <Boton variante="suave" onClick={p.onRepetir}>Repetir semana pasada</Boton>}
         </EstadoVacio>
       </div>
     )
@@ -82,7 +91,8 @@ export function PaginaLista(p: Props) {
         detalle={cambio ? 'Actualízala.' : casa.length ? `${porComprar.length} por comprar.` : `${plural(articulos.length, 'artículo')}.`}
         detalleMovil={cambio ? 'Tu plan cambió. Actualízala.' : resumen}
       />
-      <BarraResumen detalle={cambio ? 'Generada el sáb 5 · desactualizada' : casa.length ? resumen : `${resumen} · ${plural(platillos, 'platillo')}`} personas={personas} onPersonas={p.onPersonas}>
+      {selector}
+      <BarraResumen semana={textosSemana(p.semana).texto} detalle={cambio ? 'Desactualizada: tu plan cambió' : casa.length ? resumen : `${resumen} · ${plural(platillos, 'platillo')}`} personas={personas} onPersonas={p.onPersonas}>
         {cambio ? (
           <Boton variante="destacado" onClick={p.onActualizar}>Actualizar lista</Boton>
         ) : (

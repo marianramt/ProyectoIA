@@ -18,13 +18,9 @@ a.paso:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 .guiado-centro { display: flex; flex-direction: column; gap: var(--gap-10); width: 100%; max-width: 640px; margin: 0 auto; }
 .guiado-acciones { display: flex; align-items: center; justify-content: center; gap: var(--gap-3); }
 
-/* El aviso no tapa la barra de acciones */
-@media (min-width: 768px) { .sitio:has(.guiado-acciones--fija) .aviso-region { bottom: 104px; } }
-
-/* Paso 3 en escritorio: la acción sigue a la vista mientras se revisa */
-.guiado-acciones--fija { position: sticky; bottom: 0; z-index: 10; margin: 0 calc(var(--gap-8) * -1) -48px; padding: var(--gap-4) var(--gap-8); border-top: 1px solid var(--gris-200); background: var(--card); }
-.guiado-resumen { margin: 0 auto 0 0; font-size: var(--text-base); line-height: var(--leading); color: var(--muted-foreground); }
-.guiado-resumen strong { display: block; font-weight: var(--font-weight-semibold); color: var(--foreground); }
+.guiado-cabeza > .guiado-resumen { max-width: none; margin: 0; font-size: var(--text-base); line-height: var(--leading); }
+.guiado-resumen strong { display: block; margin-bottom: var(--gap-0-5); font-weight: var(--font-weight-semibold); color: var(--foreground); }
+.guiado-cabeza > .guiado-semana { margin: var(--gap-3) 0 calc(var(--gap-5) * -1); font-size: var(--text-base); font-weight: var(--font-weight-semibold); line-height: var(--leading); color: var(--foreground); }
 
 @container (max-width: 767px) {
   .pasos li + li::before { width: 16px; margin: 0 var(--gap-2); }
@@ -33,10 +29,9 @@ a.paso:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
   .guiado-cabeza { gap: var(--gap-3); }
   .guiado-cabeza h1 { font-size: var(--text-4xl); }
   .guiado-cabeza > p { margin-top: calc(var(--gap-1) * -1); font-size: var(--text-base); }
-  .guiado-acciones--pie, .guiado-acciones--fija { position: sticky; bottom: 0; z-index: 10; margin: 0 calc(var(--gap-4) * -1) calc(var(--gap-6) * -1); padding: var(--gap-3) var(--gap-4); border-top: 1px solid var(--gris-200); background: var(--card); }
-  .guiado-acciones--pie .boton--principal, .guiado-acciones--fija .boton--principal { flex: 1; min-width: 0; white-space: nowrap; }
-  .guiado-resumen { display: none; }
-  .guiado-cabeza .guiado-acciones { gap: var(--gap-1); }
+  .guiado-acciones--pie { position: sticky; bottom: 0; z-index: 10; margin: 0 calc(var(--gap-4) * -1) calc(var(--gap-6) * -1); padding: var(--gap-3) var(--gap-4); border-top: 1px solid var(--gris-200); background: var(--card); }
+  .guiado-acciones--pie .boton--principal { flex: 1; min-width: 0; white-space: nowrap; }
+  .guiado-cabeza .guiado-acciones { flex-wrap: wrap; gap: var(--gap-1); }
   .guiado-cabeza .guiado-acciones .boton { padding-inline: var(--gap-4); font-size: var(--text-base); white-space: nowrap; }
   .progreso-guiado .progreso p { display: block; }
 
@@ -45,6 +40,7 @@ a.paso:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
   .con-plegado .cuadricula-recetas { gap: var(--gap-3); }
   .con-plegado .tarjeta-receta-foto { flex: none; width: 96px; height: auto; }
   .con-plegado .tarjeta-receta .solo-movil.solo-movil { display: none; }
+  .con-plegado .tarjeta-receta-guardar { top: var(--gap-2); right: auto; left: 58px; }
   .con-plegado .tarjeta-receta-contenido { flex: 1; min-width: 0; padding: var(--gap-3); }
   .con-plegado .chip-dato--dieta { padding: 2px 8px; }
 }

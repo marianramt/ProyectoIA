@@ -24,11 +24,12 @@ type Props = {
   personas: number
   lista: Articulo[]
   hrefReceta: (r: Receta) => string
+  onGuardar: (r: Receta) => void
   onPlanear: (nombre: string, recetas: Receta[]) => void
 }
 
 /** Pantallas «22 · Colecciones», «22v · vacía» y sus versiones móviles. */
-export function PaginaColecciones({ guardadas, comidas, personas, lista, hrefReceta, onPlanear }: Props) {
+export function PaginaColecciones({ guardadas, comidas, personas, lista, hrefReceta, onGuardar, onPlanear }: Props) {
   const esMovil = useEsMovil()
   const [texto, setTexto] = useState('')
   const [elegidaId, setElegidaId] = useState('favoritas')
@@ -37,7 +38,7 @@ export function PaginaColecciones({ guardadas, comidas, personas, lista, hrefRec
     return (
       <div className="pantalla pantalla--columna">
         <Encabezado etiqueta="Colecciones" titulo="Colecciones" detalle="Aún no guardas recetas." />
-        <EstadoVacio alto icono={guardar} titulo="Guarda recetas para tenerlas a mano" descripcion="Toca Guardar en cualquier receta y aparecerá aquí. Después puedes planear tu semana con una colección.">
+        <EstadoVacio alto icono={guardar} titulo="Guarda recetas para tenerlas a mano" descripcion="Toca el icono de guardar en cualquier receta y aparecerá aquí. Después puedes planear tu semana con una colección.">
           <Boton conFlecha href="#/recetas">Explorar recetas</Boton>
         </EstadoVacio>
       </div>
@@ -83,7 +84,7 @@ export function PaginaColecciones({ guardadas, comidas, personas, lista, hrefRec
         {visibles.map(c => (
           <section key={c.id} className="seccion" aria-label={c.nombre}>
             <EncabezadoSeccion titulo={`${c.nombre} · ${plural(c.recetas.length, 'receta')}`} />
-            <CuadriculaRecetas recetas={c.recetas.filter(r => !q || coincide(c.nombre) || coincide(r.nombre))} personas={personas} lista={lista} onElegir={abrir} />
+            <CuadriculaRecetas recetas={c.recetas.filter(r => !q || coincide(c.nombre) || coincide(r.nombre))} personas={personas} lista={lista} guardadas={guardadas.map(r => r.id)} onGuardar={onGuardar} onElegir={abrir} />
           </section>
         ))}
       </div>
@@ -119,7 +120,7 @@ export function PaginaColecciones({ guardadas, comidas, personas, lista, hrefRec
         {recetas.length > 0 && (
           <section className="seccion" aria-label="Guardadas hace poco">
             <EncabezadoSeccion titulo="Guardadas hace poco" />
-            <CuadriculaRecetas recetas={recetas.slice(0, q ? undefined : 4)} personas={personas} lista={lista} onElegir={abrir} />
+            <CuadriculaRecetas recetas={recetas.slice(0, q ? undefined : 4)} personas={personas} lista={lista} guardadas={guardadas.map(r => r.id)} onGuardar={onGuardar} onElegir={abrir} />
           </section>
         )}
       </div>
@@ -131,7 +132,7 @@ export function PaginaColecciones({ guardadas, comidas, personas, lista, hrefRec
           nota={elegida.nota}
           acciones={<Boton variante="destacado" onClick={() => onPlanear(elegida.nombre, sinPlanear)}>Planear con {elegida.nombre}</Boton>}
         >
-          <GrupoLineas titulo="En tu plan esta semana" lineas={suyasEnPlan.map(r => ({ texto: r.nombre, dato: diaEnPlan(r)! }))} />
+          <GrupoLineas titulo="En tu plan" lineas={suyasEnPlan.map(r => ({ texto: r.nombre, dato: diaEnPlan(r)! }))} />
           <GrupoLineas titulo="Sin planear" lineas={sinPlanear.map(r => ({ texto: r.nombre, dato: `${r.tiempo_total_min} min` }))} />
         </Panel>
       )}

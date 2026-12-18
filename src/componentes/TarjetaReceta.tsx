@@ -5,6 +5,8 @@ import tiempo from '../assets/tiempo.svg'
 import dificultad from '../assets/dificultad.svg'
 import personasIcono from '../assets/personas.svg'
 import articulosIcono from '../assets/articulos.svg'
+import guardarIcono from '../assets/guardar.svg'
+import guardadoIcono from '../assets/guardado.svg'
 import pasosIcono from '../assets/lista-pasos.svg'
 import './TarjetaReceta.css'
 
@@ -15,6 +17,8 @@ type Props = {
   seleccionada?: boolean
   /** Solo si la tarjeta se puede dejar seleccionada. */
   seleccionable?: boolean
+  guardada: boolean
+  onGuardar: (r: Receta) => void
   onElegir: (r: Receta) => void
 }
 
@@ -22,10 +26,11 @@ type Props = {
  * Receta / Tarjeta. Compacta en escritorio; en móvil añade categoría, porciones,
  * artículos que suma a la lista y número de pasos (Completa).
  */
-export function TarjetaReceta({ receta, personas, lista, seleccionada = false, seleccionable = false, onElegir }: Props) {
+export function TarjetaReceta({ receta, personas, lista, seleccionada = false, seleccionable = false, guardada, onGuardar, onElegir }: Props) {
   const nuevos = impactoEnLista(receta.id, personas, lista).nuevos.length
   const pasos = PASOS.filter(p => p.receta_id === receta.id).length
   return (
+    <>
     <button
       type="button"
       className={`tarjeta-receta${seleccionada ? ' is-seleccionada' : ''}`}
@@ -52,17 +57,21 @@ export function TarjetaReceta({ receta, personas, lista, seleccionada = false, s
         </span>
       </span>
     </button>
+    <button type="button" className="tarjeta-receta-guardar" aria-pressed={guardada} aria-label={`Guardar ${receta.nombre} en Colecciones`} title={guardada ? 'Quitar de Colecciones' : 'Guardar en Colecciones'} onClick={() => onGuardar(receta)}>
+      <Icono src={guardada ? guardadoIcono : guardarIcono} size={20} />
+    </button>
+    </>
   )
 }
 
-type CuadriculaProps = Omit<Props, 'receta' | 'seleccionada'> & { recetas: Receta[]; seleccionadaId?: string; carrusel?: boolean }
+type CuadriculaProps = Omit<Props, 'receta' | 'seleccionada' | 'guardada'> & { recetas: Receta[]; guardadas: string[]; seleccionadaId?: string; carrusel?: boolean }
 
-export function CuadriculaRecetas({ recetas, seleccionadaId, carrusel = false, ...resto }: CuadriculaProps) {
+export function CuadriculaRecetas({ recetas, guardadas, seleccionadaId, carrusel = false, ...resto }: CuadriculaProps) {
   return (
     <ul className={`cuadricula-recetas${carrusel ? ' cuadricula-recetas--carrusel' : ''}`}>
       {recetas.map(r => (
         <li key={r.id}>
-          <TarjetaReceta receta={r} seleccionada={r.id === seleccionadaId} seleccionable={seleccionadaId !== undefined} {...resto} />
+          <TarjetaReceta receta={r} guardada={guardadas.includes(r.id)} seleccionada={r.id === seleccionadaId} seleccionable={seleccionadaId !== undefined} {...resto} />
         </li>
       ))}
     </ul>

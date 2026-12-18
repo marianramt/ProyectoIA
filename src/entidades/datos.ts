@@ -5,24 +5,20 @@ import type { Alergeno, Categoria, EtiquetaDieta, Ingrediente, MenuPrearmado, Me
 /* ---------- Semana de ejemplo (la de las pantallas de Figma) ---------- */
 
 export const SEMANA = {
-  texto: 'Semana del 7 al 13 dic',
-  textoLargo: 'Semana del 7 al 13 de diciembre',
-  archivo: 'Lista del súper – semana del 7 dic.pdf',
-  siguiente: '14 al 20',
-  pasada: '30 nov al 6 dic',
-  diaCompra: 'sábado 5',
+  /** Lunes de la semana en curso; las siguientes se calculan a partir de aquí. */
+  lunes: [2026, 11, 7] as const,
   /** Día de hoy en la semana de ejemplo: miércoles 9. */
   hoy: 3,
 }
 
 export const DIAS = [
-  { n: 1, corto: 'Lun', nombre: 'lunes', fecha: 7 },
-  { n: 2, corto: 'Mar', nombre: 'martes', fecha: 8 },
-  { n: 3, corto: 'Mié', nombre: 'miércoles', fecha: 9 },
-  { n: 4, corto: 'Jue', nombre: 'jueves', fecha: 10 },
-  { n: 5, corto: 'Vie', nombre: 'viernes', fecha: 11 },
-  { n: 6, corto: 'Sáb', nombre: 'sábado', fecha: 12 },
-  { n: 7, corto: 'Dom', nombre: 'domingo', fecha: 13 },
+  { n: 1, corto: 'Lun', nombre: 'lunes' },
+  { n: 2, corto: 'Mar', nombre: 'martes' },
+  { n: 3, corto: 'Mié', nombre: 'miércoles' },
+  { n: 4, corto: 'Jue', nombre: 'jueves' },
+  { n: 5, corto: 'Vie', nombre: 'viernes' },
+  { n: 6, corto: 'Sáb', nombre: 'sábado' },
+  { n: 7, corto: 'Dom', nombre: 'domingo' },
 ] as const
 
 export const TIEMPOS: { id: TiempoComida; nombre: string }[] = [

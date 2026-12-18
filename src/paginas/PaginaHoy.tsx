@@ -70,7 +70,6 @@ export function PaginaHoy({ comidas, tiempos, comprados, enCasa }: Props) {
         </div>
         <TableroSemana comidas={comidas} tiempos={tiempos} hoy={hoy.n} />
       </section>
-      {plan.enCasa > 0 && <div className="centrado"><Boton variante="fantasma" href="#/plan-semanal/cierre">Cerrar mi semana</Boton></div>}
     </div>
   )
 }

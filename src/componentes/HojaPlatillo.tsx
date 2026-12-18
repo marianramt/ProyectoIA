@@ -10,6 +10,7 @@ import './HojaPlatillo.css'
 type Props = {
   clave: string
   dia: number
+  semana: number
   tiempo: TiempoComida
   comida: Comida
   personas: number
@@ -20,14 +21,14 @@ type Props = {
 }
 
 /** Un platillo del plan: cambiarlo es la acción principal; los ajustes finos quedan aquí, no en la pantalla. */
-export function HojaPlatillo({ clave, dia, tiempo, comida, personas, onPorciones, onDoble, onFuera, onCerrar }: Props) {
+export function HojaPlatillo({ clave, dia, semana, tiempo, comida, personas, onPorciones, onDoble, onFuera, onCerrar }: Props) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     const d = ref.current
     if (d && !d.open) d.showModal()
   }, [])
   const receta = recetaPorId(comida.receta!)!
-  const d = diaDe(dia)
+  const d = diaDe(dia, semana)
   return (
     <dialog ref={ref} className="hoja" aria-labelledby="hoja-titulo" onClose={onCerrar} onClick={e => e.target === ref.current && ref.current?.close()}>
       <div className="hoja-cuerpo">

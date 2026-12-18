@@ -7,10 +7,10 @@ import { useEsMovil } from '../componentes/useEsMovil'
 import { PARECIDAS_A_ENCHILADAS, SUGERENCIAS, type Receta } from '../entidades'
 import { TEXTO_DIFICULTAD, impactoEnLista, plural, type Articulo } from '../estado/semana'
 
-type Props = { recetas: Receta[]; personas: number; lista: Articulo[]; hrefReceta: (r: Receta) => string; onAgregar: (r: Receta) => void }
+type Props = { recetas: Receta[]; personas: number; lista: Articulo[]; guardadas: string[]; onGuardar: (r: Receta) => void; hrefReceta: (r: Receta) => string; onAgregar: (r: Receta) => void }
 
 /** Pantallas «20 · Recetas», «20b · sin resultados» y sus versiones móviles. */
-export function PaginaRecetas({ recetas, personas, lista, hrefReceta, onAgregar }: Props) {
+export function PaginaRecetas({ recetas, personas, lista, guardadas, onGuardar, hrefReceta, onAgregar }: Props) {
   const esMovil = useEsMovil()
   const deLista = (ids: string[]) => ids.map(id => recetas.find(r => r.id === id)).filter((r): r is Receta => !!r)
   const [elegida, setElegida] = useState<Receta | undefined>(() => recetas.find(r => r.id === SUGERENCIAS[0]) ?? recetas[0])
@@ -41,6 +41,8 @@ export function PaginaRecetas({ recetas, personas, lista, hrefReceta, onAgregar 
       recetas={recetas}
       personas={personas}
       lista={lista}
+      guardadas={guardadas}
+      onGuardar={onGuardar}
       sugeridas={{ titulo: lista.length ? 'Con tu lista' : 'Fáciles para empezar', recetas: deLista(SUGERENCIAS).slice(0, 4) }}
       parecidas={{ titulo: 'Parecidas a enchiladas', recetas: deLista(PARECIDAS_A_ENCHILADAS) }}
       seleccionadaId={esMovil ? undefined : elegida?.id}

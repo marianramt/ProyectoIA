@@ -2,12 +2,17 @@ import { useState } from 'react'
 import { Boton } from '../componentes/Boton'
 import { HojaPlatillo } from '../componentes/HojaPlatillo'
 import { Pasos } from '../componentes/Pasos'
+import { SelectorSemana } from '../componentes/SelectorSemana'
 import { TableroSemana } from '../componentes/TableroSemana'
 import { SEMANA, type TiempoComida } from '../entidades'
-import { partes, plural, resumenPlan, type Comidas } from '../estado/semana'
+import { partes, plural, resumenPlan, textosSemana, type Comidas, type SemanaResumida } from '../estado/semana'
 import './PaginaSemana.css'
 
 type Props = {
+  semana: number
+  semanas: SemanaResumida[]
+  onSemana: (n: number) => void
+  onNueva: () => void
   comidas: Comidas | null
   tiempos: TiempoComida[]
   personas: number
@@ -21,7 +26,7 @@ type Props = {
 }
 
 /** Paso 3 · Revisa, y también «Tu semana» cuando ya hay plan: el mismo tablero. */
-export function PaginaSemana({ comidas, tiempos, personas, articulos, revisando, onCompletar, onPorciones, onDoble, onFuera }: Props) {
+export function PaginaSemana({ semana, semanas, onSemana, onNueva, comidas, tiempos, personas, articulos, revisando, onCompletar, onPorciones, onDoble, onFuera }: Props) {
   const [abierta, setAbierta] = useState<string | null>(null)
   const plan = resumenPlan(comidas, tiempos)
   const faltan = plan.faltan.length
@@ -32,24 +37,28 @@ export function PaginaSemana({ comidas, tiempos, personas, articulos, revisando,
       <header className="guiado-cabeza">
         {revisando && <Pasos actual={3} />}
         <h1>{revisando ? (faltan ? 'Así va tu semana' : 'Tu semana está lista') : 'Tu semana'}</h1>
-        <p>Toca un platillo si quieres cambiarlo.</p>
+        <p className="guiado-resumen"><strong>{textosSemana(semana).texto}</strong>{resumen}</p>
+        <div className="guiado-acciones">
+          {revisando ? <Boton variante="fantasma" href="#/plan-semanal/menu">Atrás</Boton> : <Boton variante="fantasma" href="#/plan-semanal/empezar">Volver a armarla</Boton>}
+          <Boton conFlecha href="#/lista-super">{revisando ? 'Listo, ver mi lista' : 'Ver mi lista'}</Boton>
+        </div>
       </header>
+      {!revisando && <div className="semanas-centro"><SelectorSemana semanas={semanas} activa={semana} dato={s => (s.comidas ? plural(s.comidas, 'comida') : 'sin plan')} onElegir={onSemana} onNueva={onNueva} /></div>}
       {faltan > 0 && (
         <div className="completar">
           <p>{faltan === 1 ? 'Queda 1 comida' : `Quedan ${faltan} comidas`} sin elegir. Puedes dejarlas así.</p>
           <Boton variante="suave" onClick={onCompletar}>Llenarlas por mí</Boton>
         </div>
       )}
-      <TableroSemana comidas={comidas} tiempos={tiempos} hoy={revisando ? undefined : SEMANA.hoy} onTocar={setAbierta} />
-      <div className="guiado-acciones guiado-acciones--fija">
-        <p className="guiado-resumen"><strong>{SEMANA.texto}</strong>{resumen}</p>
-        {revisando ? <Boton variante="fantasma" href="#/plan-semanal/menu">Atrás</Boton> : <Boton variante="fantasma" href="#/plan-semanal/empezar">Armar otra</Boton>}
-        <Boton conFlecha href="#/lista-super">{revisando ? 'Listo, ver mi lista' : 'Ver mi lista'}</Boton>
-      </div>
+      <section className="semana-tablero" aria-label="Platillos de la semana">
+        <p className="texto-ayuda">Toca un platillo si quieres cambiarlo.</p>
+        <TableroSemana comidas={comidas} tiempos={tiempos} semana={semana} hoy={revisando || semana ? undefined : SEMANA.hoy} onTocar={setAbierta} />
+      </section>
       {abierta && comida?.receta && (
         <HojaPlatillo
           {...partes(abierta)}
           clave={abierta}
+          semana={semana}
           comida={comida}
           personas={personas}
           onPorciones={n => onPorciones(abierta, n)}

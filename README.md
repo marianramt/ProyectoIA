@@ -32,7 +32,6 @@ src/
 | `#/plan-semanal/menu` | Paso 2 · Tu menú |
 | `#/plan-semanal/revisar` | Paso 3 · Revisa |
 | `#/plan-semanal/elegir/:dia/:tiempo` | Elegir o cambiar un platillo (`/seguir` = platillo por platillo) |
-| `#/plan-semanal/cierre` | 10b / 11b · Cierre de semana |
 | `#/lista-super` | 04, 04d, 05, 06 / 08, 08d, 17, 15 · Lista del súper |
 | `#/lista-super/pdf` | 09 · PDF descargado |
 | `#/inicio` | 10 / 11 · Hoy |

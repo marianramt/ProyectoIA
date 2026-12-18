@@ -1,5 +1,5 @@
 .cuadricula-recetas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap-7) var(--gap-3); margin: 0; padding: 0; list-style: none; }
-.cuadricula-recetas > li { display: flex; }
+.cuadricula-recetas > li { position: relative; display: flex; }
 
 .tarjeta-receta {
   position: relative;
@@ -31,6 +31,14 @@
 .tarjeta-receta-datos,
 .tarjeta-receta-principales { font-size: var(--text-sm); line-height: var(--leading); color: var(--muted-foreground); }
 .tarjeta-receta-dietas { display: flex; flex-wrap: wrap; gap: var(--gap-2); margin-top: var(--gap-1); }
+
+/* Guardar en Colecciones: sobre la foto, aparte del toque de la tarjeta */
+.tarjeta-receta-guardar { position: absolute; top: var(--gap-3-5); right: var(--gap-3-5); display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; border: 1px solid var(--border); border-radius: var(--radius-full); background: var(--card); color: var(--foreground); cursor: pointer; transition: background-color var(--duration-state) var(--ease-out); }
+.tarjeta-receta-guardar::after { content: ''; position: absolute; inset: -4px; }
+.tarjeta-receta-guardar:hover { background: var(--secondary); }
+.tarjeta-receta-guardar:active { background: var(--muted-pressed); }
+.tarjeta-receta-guardar:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.tarjeta-receta-guardar[aria-pressed='true'] { color: var(--primary); }
 
 /* Etiqueta de dato */
 .chip-dato {

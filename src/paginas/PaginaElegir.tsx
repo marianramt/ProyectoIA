@@ -6,6 +6,7 @@ import { clave, conArticulo, diaDe, esPara, ingredientesDe, textoTiempo, type Ar
 
 type Props = {
   dia: number
+  semana: number
   tiempo: TiempoComida
   comidas: Comidas | null
   personas: number
@@ -15,14 +16,17 @@ type Props = {
   compraHecha: boolean
   /** Eligiendo platillo por platillo: cuántos lleva. */
   avance?: { hechas: number; total: number }
+  guardadas: string[]
+  onGuardar: (r: Receta) => void
   onElegir: (r: Receta) => void
   onCompletar: () => void
   hrefVolver: string
 }
 
 /** Elegir o cambiar un platillo: se toca una receta y listo. */
-export function PaginaElegir({ dia, tiempo, comidas, personas, lista, recetas, compraHecha, avance, onElegir, onCompletar, hrefVolver }: Props) {
-  const d = diaDe(dia)
+export function PaginaElegir({ dia, semana, tiempo, comidas, personas, lista, recetas, compraHecha, avance, guardadas, onGuardar, onElegir, onCompletar, hrefVolver }: Props) {
+  const d = diaDe(dia, semana)
+  const cuando = semana ? `${d.nombre} ${d.fecha}` : d.nombre
   const actual = comidas?.[clave(dia, tiempo)]?.receta ? recetaPorId(comidas[clave(dia, tiempo)].receta!) : undefined
   const enPlan = new Set(Object.values(comidas ?? {}).map(c => c.receta))
   const faltantes = (r: Receta) => ingredientesDe(r.id).filter(i => !lista.some(a => a.ingrediente.id === i.ingrediente_id)).length
@@ -46,11 +50,13 @@ export function PaginaElegir({ dia, tiempo, comidas, personas, lista, recetas, c
       sugeridas={{ titulo: conLoComprado ? 'Con lo que ya compraste' : 'Te sugerimos', recetas: sugeridas }}
       parecidas={gusto && { titulo: `Si te gustó ${gusto.nombre}, prueba`, recetas: parecidas.length >= 3 ? parecidas : [] }}
       plegado
+      guardadas={guardadas}
+      onGuardar={onGuardar}
       onElegir={onElegir}
       encabezado={sin => (
         <header className="guiado-cabeza">
           {avance && <div className="progreso-guiado"><Progreso texto={`${avance.hechas} de ${avance.total} comidas`} valor={avance.hechas} total={avance.total} /></div>}
-          <h1>{actual ? `Cambia ${conArticulo(tiempo)} del ${d.nombre}` : `${textoTiempo(tiempo)} del ${d.nombre}`}</h1>
+          <h1>{actual ? `Cambia ${conArticulo(tiempo)} del ${cuando}` : `${textoTiempo(tiempo)} del ${cuando}`}</h1>
           <p>{sin ? `${sin}.` : actual ? `Ahora tienes ${actual.nombre}. Toca otra receta para cambiarla.` : 'Toca la receta que se te antoje.'}</p>
           <div className="guiado-acciones">
             <Boton variante="fantasma" href={hrefVolver}>{avance ? 'Seguir después' : 'Volver'}</Boton>

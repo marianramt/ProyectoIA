@@ -1,5 +1,5 @@
 import {
-  DIAS, INGREDIENTES, MENU_RECETAS, PRINCIPALES, RECETAS, RECETA_INGREDIENTES, SECCIONES_SUPER, SEMANA_BASE, TIEMPOS, recetaPorId,
+  DIAS, INGREDIENTES, MENU_RECETAS, PRINCIPALES, RECETAS, RECETA_INGREDIENTES, SECCIONES_SUPER, SEMANA, SEMANA_BASE, TIEMPOS, recetaPorId,
   type EtiquetaDieta, type Ingrediente, type MenuPrearmado, type Receta, type TiempoComida, type Unidad,
 } from '../entidades'
 
@@ -18,24 +18,32 @@ export type Comida = {
 }
 export type Comidas = Record<string, Comida>
 
-export type EstadoSemana = {
+/** Lo propio de cada semana: su plan y su lista del súper. */
+export type DatosSemana = {
   personas: number
   /** Qué comidas del día quiere planear. */
   tiempos: TiempoComida[]
   /** null = todavía no hay plan. */
   comidas: Comidas | null
-  /** Ya planeó antes: ve «Empieza tu semana» en lugar de «Primera vez». */
-  recurrente: boolean
   comprados: string[]
   enCasa: string[]
   /** Plan con el que se generó la lista, si el plan cambió después de comprar. */
   comidasDeLista: Comidas | null
   ultimoCambio: { de: string; a: string } | null
+}
+
+/** La semana que se está viendo, más las otras ya planeadas. */
+export type EstadoSemana = DatosSemana & {
+  /** 0 = esta semana, 1 = la próxima… */
+  n: number
+  otras: Record<number, DatosSemana>
+  /** Ya planeó antes: puede repetir una semana. */
+  recurrente: boolean
   guardadas: string[]
 }
 
 export const ESTADO_INICIAL: EstadoSemana = {
-  personas: 4, tiempos: TIEMPOS.map(t => t.id), comidas: null, recurrente: false, comprados: [], enCasa: [], comidasDeLista: null, ultimoCambio: null, guardadas: [],
+  personas: 4, tiempos: TIEMPOS.map(t => t.id), comidas: null, comprados: [], enCasa: [], comidasDeLista: null, ultimoCambio: null, n: 0, otras: {}, recurrente: false, guardadas: [],
 }
 
 const CLAVE = 'proyectoia:semana'
@@ -57,10 +65,53 @@ export const guardarSemana = (e: EstadoSemana) => {
   }
 }
 
+/* ---------- Semanas ---------- */
+
+/** Cambia de semana sin perder la anterior. Una semana sin platillos no se conserva. */
+export const enSemana = (e: EstadoSemana, n: number): EstadoSemana => {
+  if (n === e.n) return e
+  const { n: previa, otras, recurrente, guardadas, ...datos } = e
+  const { [n]: destino, ...resto } = otras
+  if (Object.keys(datos.comidas ?? {}).length) resto[previa] = datos
+  const nueva: DatosSemana = { personas: e.personas, tiempos: e.tiempos, comidas: null, comprados: [], enCasa: [], comidasDeLista: null, ultimoCambio: null }
+  return { ...(destino ?? nueva), n, otras: resto, recurrente, guardadas }
+}
+
+const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
+const MESES_LARGOS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
+const fechaDe = (dia: number, n: number) => new Date(SEMANA.lunes[0], SEMANA.lunes[1], SEMANA.lunes[2] + n * 7 + dia - 1)
+
+/** Textos de una semana: «14 al 20 dic», «28 dic al 3 ene». */
+export const textosSemana = (n: number) => {
+  const a = fechaDe(1, n)
+  const b = fechaDe(7, n)
+  const rango = (meses: string[], de = '') => `${a.getDate()}${a.getMonth() === b.getMonth() ? '' : `${de} ${meses[a.getMonth()]}`} al ${b.getDate()}${de} ${meses[b.getMonth()]}`
+  const fechas = rango(MESES)
+  return {
+    titulo: n === 0 ? 'Esta semana' : n === 1 ? 'Próxima semana' : `En ${n} semanas`,
+    fechas,
+    texto: `Semana del ${fechas}`,
+    textoLargo: `Semana del ${rango(MESES_LARGOS, ' de')}`,
+    archivo: `Lista del súper – semana del ${a.getDate()} ${MESES[a.getMonth()]}.pdf`,
+  }
+}
+
+export type SemanaResumida = ReturnType<typeof textosSemana> & { n: number; comidas: number; articulos: number }
+
+/** Las semanas con plan, la actual y la que se está viendo. */
+export const semanasDe = (e: EstadoSemana): SemanaResumida[] =>
+  [...new Set([0, e.n, ...Object.keys(e.otras).map(Number)])]
+    .sort((a, b) => a - b)
+    .map(n => {
+      const d: DatosSemana | undefined = n === e.n ? e : e.otras[n]
+      const plan = d?.comidasDeLista ?? d?.comidas ?? null
+      return { n, ...textosSemana(n), comidas: Object.keys(d?.comidas ?? {}).length, articulos: d ? calcularLista(plan, d.personas).length : 0 }
+    })
+
 /* ---------- Plan ---------- */
 
 export const clave = (dia: number, tiempo: TiempoComida) => `${dia}-${tiempo}`
-export const diaDe = (n: number) => DIAS[n - 1]
+export const diaDe = (dia: number, semana = 0) => ({ ...DIAS[dia - 1], fecha: fechaDe(dia, semana).getDate() })
 export const textoTiempo = (t: TiempoComida) => TIEMPOS.find(x => x.id === t)!.nombre
 /** «la comida del sábado» / «el desayuno del sábado». */
 export const conArticulo = (t: TiempoComida) => (t === 'desayuno' ? 'el desayuno' : `la ${t}`)
@@ -85,18 +136,6 @@ export const resumenPlan = (comidas: Comidas | null, tiempos: TiempoComida[] = T
   const fuera = puestas.length - enCasa
   const faltan = CLAVES.filter(c => !comidas?.[c] && tiempos.includes(partes(c).tiempo))
   return { enCasa, fuera, planeadas: puestas.length, total: puestas.length + faltan.length, faltan, cocinadas: puestas.filter(c => c.cocinado).length }
-}
-
-export const resumenDia = (comidas: Comidas | null, dia: number) => {
-  const del = comidasDelDia(comidas, dia)
-  const casa = del.filter(c => c.comida?.receta).length
-  const fuera = del.filter(c => c.comida && !c.comida.receta).length
-  const faltan = del.filter(c => !c.comida)
-  return {
-    casa, fuera, faltan,
-    cuenta: fuera ? `${casa} + ${fuera} fuera` : plural(casa, 'comida'),
-    estado: faltan.length === 3 ? 'Sin planear' : faltan.length === 0 ? 'Completo' : faltan.length === 1 ? `Falta ${faltan[0].tiempo}` : `Faltan ${faltan.length}`,
-  }
 }
 
 /** Orden para llenar la semana: primero la comida fuerte de cada día. */

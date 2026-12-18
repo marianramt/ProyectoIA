@@ -12,6 +12,10 @@ type Props = {
   menus: MenuPrearmado[]
   /** Ya planeó antes: puede repetir su semana (S1-01-03). */
   recurrente: boolean
+  /** Solo si no es la semana en curso. */
+  semana?: string
+  /** Fechas de la semana anterior, si se puede copiar tal cual. */
+  anterior?: string
   onUsarMenu: (m: MenuPrearmado) => void
   onRepetir: () => void
   onPlan4Dias: () => void
@@ -20,10 +24,10 @@ type Props = {
 type Opcion = { id: string; titulo: string; nota: string; dato: string; icono: string; etiqueta?: string; alElegir: () => void }
 
 /** Paso 2 · Tu menú: un toque llena la semana y avanza. */
-export function PaginaPasoMenu({ menus, recurrente, onUsarMenu, onRepetir, onPlan4Dias, onElegirYo }: Props) {
+export function PaginaPasoMenu({ menus, recurrente, semana, anterior, onUsarMenu, onRepetir, onPlan4Dias, onElegirYo }: Props) {
   const opciones: Opcion[] = [
     ...(recurrente
-      ? [{ id: 'repetir', titulo: 'Repite tu semana pasada', nota: `Con 2 cambios para no aburrirte: ${CAMBIOS_SUGERIDOS.map(c => recetaPorId(c.receta)!.nombre.toLowerCase()).join(' y ')}.`, dato: 'Lo que ya conoces', icono: repetir, etiqueta: 'Para ti', alElegir: onRepetir }]
+      ? [{ id: 'repetir', titulo: anterior ? `Repite la del ${anterior}` : 'Repite tu semana pasada', nota: anterior ? 'Los mismos platillos. Después cambias los que quieras.' : `Con 2 cambios para no aburrirte: ${CAMBIOS_SUGERIDOS.map(c => recetaPorId(c.receta)!.nombre.toLowerCase()).join(' y ')}.`, dato: 'Lo que ya conoces', icono: repetir, etiqueta: 'Para ti', alElegir: onRepetir }]
       : []),
     ...menus.map((m, i) => ({ id: m.id, titulo: m.nombre, nota: NOTAS_MENU[m.id], dato: `${m.tiempo_promedio_min} min por comida`, icono: tiempo, etiqueta: !recurrente && i === 0 ? 'El más fácil' : undefined, alElegir: () => onUsarMenu(m) })),
     { id: 'plan-4-dias', titulo: 'Plan de 4 días', nota: 'Comparten pollo, jitomate y tortilla: si te saltas una, nada se desperdicia.', dato: 'Solo 4 comidas', icono: calendario, alElegir: onPlan4Dias },
@@ -32,7 +36,8 @@ export function PaginaPasoMenu({ menus, recurrente, onUsarMenu, onRepetir, onPla
     <div className="pantalla guiado">
       <header className="guiado-cabeza">
         <Pasos actual={2} />
-        <h1>¿Qué se te antoja esta semana?</h1>
+        {semana && <p className="guiado-semana">{semana}</p>}
+        <h1>{semana ? '¿Qué se te antoja?' : '¿Qué se te antoja esta semana?'}</h1>
         <p>Toca un menú y llenamos tu semana. Después puedes cambiar lo que quieras.</p>
       </header>
       <ul className="menus">

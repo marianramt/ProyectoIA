@@ -22,6 +22,8 @@ type Props = {
   /** Primero las sugerencias; buscar y filtrar aparece al pedirlo. */
   plegado?: boolean
   seleccionadaId?: string
+  guardadas: string[]
+  onGuardar: (r: Receta) => void
   onElegir: (r: Receta) => void
   /** El encabezado cambia cuando no hay resultados. */
   encabezado: (sinResultados: string | null) => ReactNode
@@ -29,7 +31,7 @@ type Props = {
 }
 
 /** Buscar, filtrar y elegir una receta: lo comparten «Elegir platillo» y «Recetas». */
-export function ExploradorRecetas({ recetas, personas, lista, sugeridas, parecidas, plegado = false, seleccionadaId, onElegir, encabezado, panel }: Props) {
+export function ExploradorRecetas({ recetas, personas, lista, sugeridas, parecidas, plegado = false, seleccionadaId, guardadas, onGuardar, onElegir, encabezado, panel }: Props) {
   const [texto, setTexto] = useState('')
   const [filtros, setFiltros] = useState<Filtro[]>([])
   const [verTodas, setVerTodas] = useState(false)
@@ -48,7 +50,7 @@ export function ExploradorRecetas({ recetas, personas, lista, sugeridas, parecid
     .sort((a, b) => b.n - a.n)[0]
   const nombre = (f: Filtro) => FILTROS.find(x => x.id === f)!.texto
   const verTodo = plegado ? undefined : <button type="button" className="enlace-texto" onClick={() => setVerTodas(true)}>Ver todo</button>
-  const tarjetas = { personas, lista, seleccionadaId, onElegir }
+  const tarjetas = { personas, lista, seleccionadaId, guardadas, onGuardar, onElegir }
 
   const controles = (
     <>

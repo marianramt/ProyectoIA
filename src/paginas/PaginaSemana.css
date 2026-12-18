@@ -2,3 +2,7 @@
 .completar p { margin: 0; font-size: var(--text-base); line-height: var(--leading); }
 .progreso-guiado { width: 100%; max-width: 320px; }
 @container (max-width: 767px) { .completar { flex-direction: column; gap: var(--gap-3); text-align: center; } }
+.semanas-centro { display: flex; justify-content: center; min-width: 0; }
+.semana-tablero { display: flex; flex-direction: column; gap: var(--gap-3); min-width: 0; }
+.semana-tablero > .texto-ayuda { text-align: center; }
+@container (max-width: 767px) { .semanas-centro { display: block; } }
