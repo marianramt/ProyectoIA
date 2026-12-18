@@ -2,17 +2,17 @@
 .pregunta h2, .pregunta legend { width: 100%; margin: 0; padding: 0; font-size: var(--text-xl); font-weight: var(--font-weight-light); line-height: var(--leading-xl); letter-spacing: var(--tracking-xl); }
 .pregunta legend { margin-bottom: var(--gap-4); }
 .pregunta .selector-cantidad { width: 280px; margin: 0 auto; }
-.opciones { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap-3); }
-.opcion { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--gap-3); min-height: 120px; border: 1.5px solid transparent; border-radius: var(--radius-4xl); background: var(--muted); font-size: var(--text-lg); letter-spacing: var(--tracking); cursor: pointer; transition: background-color var(--duration-state) var(--ease-out); }
-.opcion:hover { background: var(--muted-pressed); }
-.opcion input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
-.opcion-marca { display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border: 1.5px solid var(--border); border-radius: var(--radius-full); background: var(--card); color: transparent; }
-.opcion:has(:checked) { border-color: var(--primary); background: var(--secondary); }
-.opcion :checked + .opcion-marca { border-color: var(--primary); background: var(--primary); color: var(--primary-foreground); }
-.opcion:has(:focus-visible) { outline: 2px solid var(--ring); outline-offset: 2px; }
+.casa-comidas { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap-3); }
+.casa-comida { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--gap-3); min-height: 120px; border: 1.5px solid transparent; border-radius: var(--radius-4xl); background: var(--muted); font-size: var(--text-lg); letter-spacing: var(--tracking); cursor: pointer; transition: background-color var(--duration-state) var(--ease-out); }
+.casa-comida:hover { background: var(--muted-pressed); }
+.casa-comida input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.casa-comida-marca { display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border: 1.5px solid var(--border); border-radius: var(--radius-full); background: var(--card); color: transparent; }
+.casa-comida:has(:checked) { border-color: var(--primary); background: var(--secondary); }
+.casa-comida :checked + .casa-comida-marca { border-color: var(--primary); background: var(--primary); color: var(--primary-foreground); }
+.casa-comida:has(:focus-visible) { outline: 2px solid var(--ring); outline-offset: 2px; }
 .guiado-centro a { color: var(--primary); }
-.boton:disabled { opacity: 0.4; cursor: not-allowed; }
+.guiado .boton:disabled { opacity: 0.4; cursor: not-allowed; }
 @container (max-width: 767px) {
-  .opciones { gap: var(--gap-2); }
-  .opcion { min-height: 96px; font-size: var(--text-base); }
+  .casa-comidas { gap: var(--gap-2); }
+  .casa-comida { min-height: 96px; font-size: var(--text-base); }
 }

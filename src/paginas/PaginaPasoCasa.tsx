@@ -32,11 +32,11 @@ export function PaginaPasoCasa({ nombre, personas, tiempos, onPersonas, onTiempo
         </section>
         <fieldset className="pregunta">
           <legend>¿Qué comidas quieres planear?</legend>
-          <div className="opciones">
+          <div className="casa-comidas">
             {TIEMPOS.map(t => (
-              <label key={t.id} className="opcion">
+              <label key={t.id} className="casa-comida">
                 <input type="checkbox" checked={tiempos.includes(t.id)} onChange={() => alternar(t.id)} />
-                <span className="opcion-marca"><Icono src={check} size={14} /></span>
+                <span className="casa-comida-marca"><Icono src={check} size={14} /></span>
                 {t.nombre}
               </label>
             ))}
