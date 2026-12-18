@@ -368,7 +368,7 @@ export default function App() {
           />
         )
       }
-      return <PaginaHoy comidas={comidas} personas={personas} lista={listaVisible} comprados={semana.comprados} enCasa={semana.enCasa} />
+      return <PaginaHoy comidas={comidas} comprados={semana.comprados} enCasa={semana.enCasa} />
     }
 
     if (seccion === 'recetas') {

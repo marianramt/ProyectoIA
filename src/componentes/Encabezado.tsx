@@ -7,7 +7,7 @@ import './Encabezado.css'
 type Props = {
   /** En móvil se reemplaza por un botón para volver al nivel anterior. */
   migas?: Miga[]
-  etiqueta: string
+  etiqueta?: string
   titulo: string
   /** Segunda parte del título: gris en escritorio, subtítulo en móvil. */
   detalle?: string
@@ -26,7 +26,7 @@ export function Encabezado({ migas, etiqueta, titulo, detalle, detalleMovil, chi
           <Icono src={volver} size={24} />
         </a>
       )}
-      <p className="etiqueta">{etiqueta}</p>
+      {etiqueta && <p className="etiqueta">{etiqueta}</p>}
       <h1 className="encabezado-titulo">
         {titulo}
         <span className="encabezado-punto">. </span>

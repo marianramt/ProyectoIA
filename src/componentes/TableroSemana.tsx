@@ -1,0 +1,32 @@
+import { useEffect, useRef } from 'react'
+import { DIAS } from '../entidades'
+import { comidasDelDia, type Comidas } from '../estado/semana'
+import { TarjetaPlatillo } from './TarjetaPlatillo'
+
+/** Semana / Día × 7: desayuno, comida y cena de cada día. En pantallas angostas se desliza. */
+export function TableroSemana({ comidas, hoy }: { comidas: Comidas | null; hoy: number }) {
+  const ref = useRef<HTMLUListElement>(null)
+  // Deja hoy a la vista (solo mueve el tablero, no la página).
+  useEffect(() => {
+    const ul = ref.current
+    const li = ul?.children[hoy - 1] as HTMLElement | undefined
+    if (ul && li) ul.scrollLeft = li.offsetLeft - ul.offsetLeft - 3
+  }, [hoy])
+  return (
+    <div>
+      <ul ref={ref} className="tablero">
+        {DIAS.map(d => (
+          <li key={d.n} className={`tablero-dia${d.n === hoy ? ' is-hoy' : ''}`}>
+            <h3>{d.corto} {d.fecha}{d.n === hoy && <span>Hoy</span>}</h3>
+            <ul>
+              {comidasDelDia(comidas, d.n).map(c => (
+                <li key={c.clave}><TarjetaPlatillo {...c} tamano="mini" /></li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ul>
+      <p className="dias-ayuda solo-movil">Desliza para ver los 7 días →</p>
+    </div>
+  )
+}

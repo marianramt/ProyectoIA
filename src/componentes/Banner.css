@@ -33,3 +33,5 @@
   .banner p { flex: 1 1 calc(100% - 40px); }
   .banner a, .banner button { margin-left: var(--gap-8); }
 }
+/* Dentro de una pantalla (no a lo ancho del sitio) */
+.pantalla-hoy .banner { padding-left: var(--gap-5); border-radius: var(--radius-4xl); }

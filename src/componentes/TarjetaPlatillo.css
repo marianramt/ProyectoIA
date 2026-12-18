@@ -1,0 +1,90 @@
+.platillos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap-3); margin: 0; padding: 0; list-style: none; }
+.platillos > li { display: flex; min-width: 0; }
+
+.platillo {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  padding: var(--gap-1-5);
+  border-radius: var(--radius-4xl);
+  background: var(--muted);
+  letter-spacing: var(--tracking);
+  color: var(--foreground);
+  text-decoration: none;
+  transition: background-color var(--duration-state) var(--ease-out), box-shadow var(--duration-state) var(--ease-out);
+}
+a.platillo:hover { background: var(--muted-hover); box-shadow: var(--sombra-flotante); }
+a.platillo:active { background: var(--muted-pressed); box-shadow: none; }
+a.platillo:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+.platillo-foto { flex: none; height: 220px; border-radius: var(--radius-media); background: var(--surface-placeholder); }
+.platillo-contenido { display: flex; flex-direction: column; gap: var(--gap-2); min-width: 0; padding: var(--gap-4-5) var(--gap-4); }
+.platillo-tiempo { font-size: var(--text-sm); font-weight: var(--font-weight-semibold); line-height: var(--leading); }
+.platillo-cocinado { color: var(--text-success); }
+.platillo-nombre { font-size: var(--text-4xl); font-weight: var(--font-weight-light); line-height: var(--leading-titulo); letter-spacing: var(--tracking-titulo); }
+.platillo-datos { display: flex; flex-wrap: wrap; gap: var(--gap-1-5) var(--gap-3); font-size: var(--text-sm); line-height: var(--leading); color: var(--muted-foreground); }
+.platillo-datos > span { display: inline-flex; align-items: center; gap: var(--gap-1-5); }
+
+/* Compacta: foto a la izquierda */
+.platillo--compacta { flex-direction: row; align-items: center; }
+.platillo--compacta .platillo-foto { width: 108px; height: 108px; }
+.platillo--compacta .platillo-contenido { flex: 1; gap: var(--gap-1-5); padding: var(--gap-2) var(--gap-4); }
+.platillo--compacta .platillo-nombre { font-size: var(--text-xl); line-height: var(--leading-xl); letter-spacing: var(--tracking-xl); }
+
+/* Mini: tablero de la semana */
+.platillo--mini { height: 100%; padding: var(--gap-1); border-radius: var(--gap-6); background: var(--card); }
+.platillo--mini .platillo-foto { height: 72px; border-radius: var(--gap-4); }
+.platillo--mini .platillo-contenido { gap: var(--gap-0-5); padding: var(--gap-2) var(--gap-2) var(--gap-3); }
+.platillo--mini .platillo-tiempo { font-weight: var(--font-weight-normal); color: var(--muted-foreground); }
+.platillo--mini .platillo-cocinado { color: var(--text-success); }
+.platillo--mini .platillo-nombre { font-size: var(--text-base); font-weight: var(--font-weight-semibold); line-height: var(--leading); letter-spacing: var(--tracking); }
+
+/* Sin elegir */
+.platillo--vacio {
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap-2);
+  border: 1.5px dashed var(--input);
+  background: none;
+  font-size: var(--text-base);
+  color: var(--muted-foreground);
+  text-align: center;
+}
+.platillo--vacio:hover { color: var(--foreground); }
+.platillo--vacio.platillo--grande { min-height: 180px; }
+.platillo--vacio.platillo--compacta { flex-direction: row; min-height: 120px; }
+.platillo--vacio.platillo--mini { min-height: 140px; font-size: var(--text-sm); }
+.platillo-mas { display: inline-flex; }
+
+/* Tablero: una columna por día, filas alineadas */
+.tablero { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--gap-2); margin: 0; padding: 0; list-style: none; }
+.tablero-dia { display: grid; grid-template-rows: subgrid; grid-row: span 2; min-width: 0; padding: var(--gap-1-5); border: 1.5px solid transparent; border-radius: var(--radius-4xl); background: var(--muted); }
+.tablero-dia.is-hoy { border-color: var(--primary); background: var(--secondary); }
+.tablero-dia h3 { display: flex; align-items: baseline; justify-content: space-between; gap: var(--gap-1); margin: 0; padding: var(--gap-2) var(--gap-2) 0; font-size: var(--text-xl); font-weight: var(--font-weight-light); line-height: var(--leading-xl); letter-spacing: var(--tracking-xl); white-space: nowrap; }
+.tablero-dia h3 span { font-size: var(--text-sm); font-weight: var(--font-weight-semibold); letter-spacing: var(--tracking); }
+.tablero-dia ul { display: grid; grid-template-rows: repeat(3, 1fr); gap: var(--gap-1-5); margin: 0; padding: 0; list-style: none; }
+.tablero-dia li { min-width: 0; }
+
+.semana-titulo { display: flex; flex-direction: column; gap: var(--gap-1); }
+
+@container (max-width: 1099px) {
+  .tablero { grid-template-columns: repeat(7, 164px); overflow-x: auto; scroll-snap-type: x proximity; padding: 3px; margin: -3px; }
+  .tablero-dia { scroll-snap-align: start; }
+  .platillo--compacta .platillo-foto { width: 72px; height: 88px; }
+  .platillo--compacta .platillo-contenido { padding: var(--gap-2) var(--gap-3); }
+  .platillo--grande .platillo-foto { height: 150px; }
+  .platillo--grande .platillo-nombre { font-size: 22px; }
+}
+@container (max-width: 767px) {
+  .platillos { grid-template-columns: minmax(0, 1fr); }
+  .platillo--compacta .platillo-foto { width: 88px; height: 88px; }
+  .platillo--vacio.platillo--grande { min-height: 120px; }
+  .platillo--vacio.platillo--compacta { min-height: 72px; }
+  .tablero { margin-right: calc(var(--gap-4) * -1); }
+}
+
+/* Hoy · Mañana · Semana: más aire entre secciones que dentro de ellas */
+.pantalla-hoy { gap: var(--gap-10); }
+.pantalla-hoy .seccion { gap: var(--gap-5); }
+.pantalla-hoy > .encabezado { margin-bottom: calc(var(--gap-3) * -1); }
